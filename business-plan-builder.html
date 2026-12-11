@@ -321,7 +321,7 @@ const KEY='mvsbdc-proforma-inputs-v1';
 const cap=t=>40;
 
 function defaultData(){return {
-  biz:{name:''},
+  biz:{name:''},bench:{col:'3',src:'',vals:{}},
   s4:{startMonth:'0',startYear:'',
     startup:[{item:'',cost:'',type:''}],startingCash:'',deprYears:'5',
     lines:[{kind:'',name:'',price:'',unitCost:'',units:''}],growth:'10',priceIncrease:'0',invDays:'0',
@@ -673,7 +673,7 @@ function project(){const f=data.s4,s6=data.s6,mo=data.more,t=s6.tax,sc=data.scen
 
 /* ================= RESULTS: statements, break-even, charts, report ================= */
 let view='y1',tab='sum',P=null;
-const TABS=[['sum','Summary'],['be','Break-even'],['rev','Revenue'],['exp','Expenses'],['is','Income statement'],['cf','Cash flow'],['bs','Balance sheet'],['loan','Loans'],['ratio','Ratios'],['scen','Best & worst case']];
+const TABS=[['sum','Summary'],['be','Break-even'],['rev','Revenue'],['exp','Expenses'],['is','Income statement'],['cf','Cash flow'],['bs','Balance sheet'],['loan','Loans'],['ratio','Ratios'],['bench','Industry benchmarks'],['scen','Best & worst case']];
 const money=v=>{if(v===null||v===undefined||isNaN(v))return '';const r=Math.round(v);if(r===0)return '–';return r<0?'($'+Math.abs(r).toLocaleString('en-US')+')':'$'+r.toLocaleString('en-US');};
 const units=v=>{const r=Math.round(v*10)/10;return r===0?'–':r.toLocaleString('en-US',{maximumFractionDigits:1});};
 const pct1=v=>v===null||isNaN(v)?'':(v*100).toFixed(1)+'%';
@@ -766,10 +766,112 @@ function tRatio(){const R=P.ratios,o=(v,s)=>v===null?s:x2(v);return simple(['','
   {sec:'Liquidity and debt'},['Current ratio',...R.map(r=>o(r.cur,'No current debts')),"Current assets ÷ current liabilities (payables + next year's principal). Lenders like 1.5 to 2 or more."],['Debt to equity',...R.map(r=>o(r.de,'Negative equity')),"Total liabilities ÷ owner's equity. Many lenders want 3 or less."],
   ['Debt service coverage (DSCR)',...R.map(r=>o(r.dscr,'No loan payments')),'(Net income + depreciation + interest − owner draws) ÷ loan payments. Lenders usually want 1.25 or more.'],
   {sec:'Working capital'},['Days to collect from customers',...R.map(r=>Math.round(r.dso)+''),'Average days from a sale to the cash.'],['Days of inventory on hand',...R.map(r=>Math.round(r.dio)+''),'How long stock sits before it is used.'],['Working capital',...R.map(r=>r.wcap),'Current assets minus current liabilities. Should be positive.']]);}
+/* ---------- industry benchmarks (ProfitCents, Vertical IQ / RMA, or typed in) ---------- */
+const BKCOLS=['Last 12 months','Most recent year','Year before','Last 5 years','All years'];
+const BM=[
+  ['gm','Gross profit margin','pct',/Gross Profit Margin/i,'hi',(y)=>P.ratios[y].gm],
+  ['npm','Net profit before taxes (% of sales)','pct',/Net Profit Margin/i,'hi',(y)=>P.yr.rev[y]?P.yr.pbt[y]/P.yr.rev[y]:null],
+  ['pay','Payroll (% of sales)','pct',/\bPayroll\b/i,'lo',(y)=>P.yr.rev[y]?P.yr.pay[y]/P.yr.rev[y]:null],
+  ['rent','Rent (% of sales)','pct',/\bRent\b/i,'lo',(y)=>bkLine(/rent|lease/i,y)],
+  ['adv','Advertising (% of sales)','pct',/\bAdvertising\b/i,'mid',(y)=>bkLine(/advertis|marketing|promot/i,y)],
+  ['cur','Current ratio','x',/Current Ratio/i,'hi',(y)=>P.ratios[y].cur],
+  ['ar','Days to collect from customers','d',/Accounts Receivable Days/i,'lo',(y)=>P.ratios[y].dso],
+  ['ap','Days to pay suppliers','d',/Accounts Payable Days/i,'mid',(y)=>{const c=P.yr.cogs[y];return c?P.bs[y+1].ap/c*365:null;}],
+  ['inv','Days of inventory on hand','d',/Inventory Days/i,'lo',(y)=>P.ratios[y].dio],
+  ['de','Debt to equity','x',/Debt-to-Equity Ratio/i,'lo',(y)=>P.ratios[y].de],
+  ['dscr','Debt service coverage','x',/Debt Service Coverage Ratio/i,'hi',(y)=>P.ratios[y].dscr],
+  ['ic','Interest coverage','x',/Interest Coverage Ratio/i,'hi',(y)=>P.yr.int[y]>0?(P.yr.pbt[y]+P.yr.int[y])/P.yr.int[y]:null]];
+/* Vertical IQ (RMA Annual Statement Studies + Powerlytics expense lines): label, how many numbers follow (3 = one per year; 9 = upper quartile, median, lower quartile per year) */
+const VQ={gm:[/Gross Profit /,3],npm:[/Profit Before Taxes /,3],pay:[/Salaries & Wages /,3],rent:[/\bRent /,3],adv:[/\bAdvertising /,3],
+  cur:[/\bCurrent /,9],ar:[/Sales\/Receivables \(Days\) /,9],ap:[/Cost of Sales\/Payables \(Days\) /,9],inv:[/Cost of Sales\/Inventory \(Days\) /,9],de:[/Debt\/Tangible Net Worth /,9],ic:[/EBIT\/Interest /,9]};
+function bkLine(re,y){const r=P.yr.rev[y];if(!r)return null;let t=0,hit=false;(P.xlines||[]).forEach(e=>{if(re.test(e.name||'')){hit=true;for(let i=12*y;i<12*y+12;i++)t+=e.amt[i];}});return hit?t/r:null;}
+function bkNum(v){if(v===null||v===undefined)return null;const s=String(v).trim();if(!s)return null;const n=parseFloat(s.replace(/[$,%\s]/g,''));return isFinite(n)?n:null;}
+function bkB(){return data.bench||{};}
+function bkCols(){const B=bkB();return (B.cols&&B.cols.length)?B.cols:BKCOLS;}
+function bkCol(){const B=bkB();const c=parseInt(B.col,10);const n=bkCols().length;return isFinite(c)&&c>=0&&c<n?c:(B.kind==='viq'?n-1:Math.min(3,n-1));}
+function bkScale(m,v){return v===null?null:(m[2]==='pct'?v/100:v);}
+function bkInd(m){const a=(bkB().vals||{})[m[0]];return bkScale(m,bkNum(a&&a[bkCol()]));}
+function bkRange(m){const q=((bkB().q||{})[m[0]]||[])[bkCol()];if(!q)return null;let v=q.map(bkNum).filter(x=>x!==null);if(v.length<2)return null;
+  if(m[0]==='de'&&v.some(x=>x<0)){v=v.filter(x=>x>=0);if(!v.length)return null;const r=[Math.min(...v),Infinity];r.neg=true;return r;}
+  return [Math.min(...v),Math.max(...v)].map(x=>bkScale(m,x));}
+function bkFmt(v,kind){if(v===null||v===undefined||!isFinite(v))return '–';return kind==='pct'?(v*100).toFixed(1)+'%':kind==='d'?Math.round(v)+'':v.toFixed(2);}
+function bkHas(){return BM.some(m=>bkInd(m)!==null);}
+function bkNote(m,b,v){if(b===null)return '';if(v===null||v===undefined||!isFinite(v))return '<span class="hint">Not in your projections</span>';
+  const dir=m[4],rg=bkRange(m);let pos;
+  if(rg){if(v>=rg[0]&&v<=rg[1])return '<span class="ok">Within the middle half of the industry ✓</span>';pos=v>rg[1]?1:-1;}
+  else{const d=v-b,big=m[2]==='pct'?(Math.abs(d)>(m[0]==='rent'||m[0]==='adv'?0.02:0.05)||(Math.abs(d)>0.02&&Math.abs(b)>0&&Math.abs(d)/Math.abs(b)>0.4)):Math.abs(b)>0?Math.abs(d)/Math.abs(b)>0.3:Math.abs(d)>0.5;
+    if(!big)return '<span class="ok">Close to the industry ✓</span>';pos=d>0?1:-1;}
+  const better=dir==='hi'?pos>0:dir==='lo'?pos<0:null;
+  if(better===true)return '<span class="badline" style="display:inline">Better than the industry. Be ready to explain why to a lender.</span>';
+  if(better===false)return '<span class="badline" style="display:inline">Weaker than the industry. Check this assumption.</span>';
+  return '<span class="badline" style="display:inline">'+(pos>0?'Higher':'Lower')+' than the industry. Check this assumption.</span>';}
+function benchTable(forPrint){const B=bkB(),col=bkCol(),cols=bkCols();
+  const rows=BM.map(m=>{const b=bkInd(m);if(forPrint&&b===null)return '';const ys=[0,1,2].map(y=>{try{return m[5](y);}catch(e){return null;}});const rg=bkRange(m);
+    const rgTxt=rg?(rg.neg?`middle half ${bkFmt(rg[0],m[2])} or higher, including negative net worth`:`middle half ${bkFmt(rg[0],m[2])}–${bkFmt(rg[1],m[2])}`):'';
+    const ind=forPrint?bkFmt(b,m[2])+(rgTxt?`<br><span class="hint">${rgTxt}</span>`:''):`<input class="bkin" style="width:96px;text-align:right;padding:4px 6px" data-bk="v.${m[0]}" value="${esc(((B.vals||{})[m[0]]||[])[col]||'')}" aria-label="Industry ${esc(m[1])}" inputmode="decimal" placeholder="${m[2]==='pct'?'%':''}">${rgTxt?`<br><span class="hint">${rgTxt}</span>`:''}`;
+    return `<tr><th scope="row">${esc(m[1])}</th><td class="yt">${ind}</td>${ys.map(v=>`<td class="yt">${bkFmt(v,m[2])}</td>`).join('')}<td>${bkNote(m,b,ys[1])}</td></tr>`;}).join('');
+  const lbl=B.kind==='viq'?'Industry (median)':'Industry';
+  return `<div class="tw st"><table class="stt"><thead><tr><th></th><th scope="col" class="yt">${lbl}</th><th scope="col" class="yt">Year 1</th><th scope="col" class="yt">Year 2</th><th scope="col" class="yt">Year 3</th><th>How you compare (Year 2)</th></tr></thead><tbody>${rows}</tbody></table></div>`+
+    (B.src?`<p class="hint" style="margin-top:6px">Industry source: ${esc(B.src)}${cols[col]?' · '+esc(cols[col]):''}.</p>`:'');}
+function tBench(){const B=bkB(),cols=bkCols(),col=bkCol();
+  return `<div class="callout">Compare your projections with businesses like yours. Your <b>MVSBDC advisor</b> can pull an industry report for your NAICS code and sales size from <b>Vertical IQ</b> (RMA data, the benchmarks lenders use) or <b>ProfitCents</b>, or request one through SBDCNet. Upload the report PDF below and the figures fill in for you. You can also paste the report text, or type the industry figures into the table.</div>
+  <div class="bkup"><input type="file" id="bkFile" accept="application/pdf,.pdf" hidden><button type="button" class="btn pri" data-bkupload="1">Upload the report PDF</button> <span class="hint">Works with Vertical IQ financial benchmark reports and ProfitCents industry reports.</span>${bkHas()?' <button type="button" class="btn" data-bkclear="1">Clear benchmarks</button>':''}</div>
+  <details style="margin:10px 0 12px"><summary style="cursor:pointer;font-weight:700;color:var(--head)">Or paste the report text</summary>
+  <div class="field" style="margin-top:8px"><label for="bkPaste">Paste the report text</label><textarea id="bkPaste" rows="4" placeholder="Open the PDF, select all the text, copy it, and paste it here"></textarea></div>
+  <p><button type="button" class="btn" data-bkparse="1">Read the numbers</button></p></details>
+  <div class="row2"><div class="field"><label for="bkCol">Which ${B.kind==='viq'?'year':'averages'} to use</label><select id="bkCol" data-bk="col">${cols.map((c,i)=>`<option value="${i}"${col===i?' selected':''}>${esc(c)}${B.counts&&B.counts[i]?' ('+esc(B.counts[i])+' statements)':''}</option>`).join('')}</select><span class="hint" style="display:block;font-size:13px;margin-top:4px">${B.kind==='viq'?'Use the most recent year unless it has very few statements. Fewer than about 30 statements means the figures can swing a lot from year to year.':'Use the column with the most financial statements, usually Last 5 years. A column built from only a handful of statements can be far off.'}</span></div>
+  <div class="field"><label for="bkSrc">Source</label><input id="bkSrc" data-bk="src" value="${esc(B.src||'')}" placeholder="Vertical IQ (RMA), NAICS 238220, sales under $1 million"></div></div>
+  <div id="bkCmp">${benchTable(false)}</div>
+  <p class="hint">Notes compare Year 2, the first full year after startup.${B.kind==='viq'?' Where the report gives a range, the middle half runs from the lower quartile to the upper quartile; half of all businesses fall inside it. Payroll, rent and advertising come from Powerlytics tax data for businesses of all sizes, and debt to equity uses RMA\'s debt to tangible net worth.':''} Rent and advertising come from your expense lines whose names include those words. Industry figures describe typical businesses: a number far from them is not wrong, but a lender will ask why.</p>
+  <div class="callout"><b>Gross margin and payroll look off?</b> Many contractors and service businesses count the wages of the people who do the work in cost of sales. If your pro forma puts those wages in payroll, your gross margin and your payroll will both look higher than the industry. In that case, compare net profit first.</div>`;}
+const NUMTOK='(?:-?[\\d,]*\\.?\\d+%?|UND|--)';
+function bkTokens(t,re,n){const r=t.match(new RegExp(re.source+'((?:'+NUMTOK+'\\s+){'+(n-1)+'}'+NUMTOK+')(?![\\d.])',re.flags.replace('g','')));return r?r[r.length-1].trim().split(/\s+/).map(x=>/^(UND|--)$/.test(x)?'':x):null;}
+function benchParse(txt){const raw=String(txt||'').replace(/\s+/g,' ');
+  if(/Annual Statement Studies|Vertical IQ|VERTICAL IQ/.test(raw))return viqParse(raw);
+  const out={kind:'pc',vals:{},counts:null,src:'',cols:null};let t=raw;
+  const h=t.match(/Last 12 Months\s*\(([\d,]+)\)\s*(\d{4})\s*\(([\d,]+)\)\s*(\d{4})\s*\(([\d,]+)\)\s*Last 5 Years\s*\(([\d,]+)\)\s*All Years\s*\(([\d,]+)\)/i);
+  if(h){out.counts=[h[1],h[3],h[5],h[6],h[7]];out.cols=['Last 12 months',h[2],h[4],'Last 5 years','All years'];}
+  const ind=t.match(/Industry:\s*(.+?)\s+Sales Range:\s*(.+?)\s+Location:/i);if(ind)out.src='ProfitCents, '+ind[1].trim()+', '+ind[2].trim().replace(/^Yearly sales /i,'sales ');
+  t=t.replace(/\(\s*[\d,]+\s*\)/g,' ').replace(/\s+/g,' ');
+  BM.forEach(m=>{const v=bkTokens(t,new RegExp(m[3].source+'\\s+',m[3].flags),5);if(v)out.vals[m[0]]=v;});
+  return out;}
+function viqParse(t){const out={kind:'viq',vals:{},q:{},counts:null,src:'',cols:null};
+  Object.keys(VQ).forEach(k=>{const [re,n]=VQ[k];const v=bkTokens(t,re,n);if(!v)return;
+    if(n===3)out.vals[k]=v;else{out.vals[k]=[v[1],v[4],v[7]];out.q[k]=[[v[0],v[1],v[2]],[v[3],v[4],v[5]],[v[6],v[7],v[8]]];}});
+  const c=t.match(/Number of Statements ([\d,]+) ([\d,]+) ([\d,]+)/);if(c)out.counts=[c[1],c[2],c[3]];
+  const ry=t.match(/Assets \(as a percentage of Total Assets\) (\S+) (\S+) (\S+)/),py=t.match(/Powerlytics\. (\d{4}) (\d{4}) (\d{4})/);
+  if(ry)out.cols=[1,2,3].map(i=>ry[i]+(py?' (expense lines '+py[i]+')':''));
+  const band=(t.match(/industry in the (.+?) sales band/)||[])[1]||'',nc=(t.match(/NAICS:\s*(\d{4,6})/)||[])[1]||'';
+  const size=!band||/industry-wide/i.test(band)?'all sales sizes':'sales '+band.replace(/MM\b/,' million').replace(/^0-/,'under $').replace(/(\d+)-(\d+) million/,'$$$1 to $$$2 million');
+  out.src='Vertical IQ (RMA Annual Statement Studies)'+(nc?', NAICS '+nc:'')+', '+size+'; payroll, rent and advertising from Powerlytics (all sizes)';
+  return out;}
+function bkJoin(items){let t='',prev=null;for(const i of items){if(!i.str&&!i.hasEOL)continue;
+  if(prev){const same=Math.abs(i.transform[5]-prev.transform[5])<2,gap=i.transform[4]-(prev.transform[4]+(prev.width||0));t+=prev.hasEOL?'\n':(same&&Math.abs(gap)<1.5?'':' ');}
+  t+=i.str;prev=i;}return t;}
+function bkLoadPdf(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(window.pdfjsLib);}catch(x){rej(x);}};s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);});}
+async function bkPdfText(file){const lib=await bkLoadPdf();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let t='';
+  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();t+=bkJoin(c.items)+'\n';}return t;}
+function bkSay(m,bad){if(typeof notify==='function')notify(m,bad);}
+function bkApply(r){const n=Object.keys(r.vals).length;
+  if(!n){bkSay("Couldn't find benchmark figures in that report. Type the figures into the table instead.",true);return;}
+  data.bench={kind:r.kind,col:'',src:r.src||'',vals:r.vals,q:r.q||{},counts:r.counts||null,cols:r.cols||null};
+  scheduleSave();renderOut();bkSay(`Read ${n} industry figures${r.kind==='viq'?' from Vertical IQ':' from ProfitCents'}. Check them against the report.`);}
+document.addEventListener('input',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.bk;if(!k||k==='col')return;data.bench=data.bench||{vals:{}};const B=data.bench;
+  if(k==='src')B.src=e.target.value;else if(k.startsWith('v.')){const key=k.slice(2);B.vals=B.vals||{};const a=(B.vals[key]=B.vals[key]||bkCols().map(()=>''));a[bkCol()]=e.target.value;}
+  scheduleSave();const c=document.getElementById('bkCmp');if(c&&k!=='src'){const pos=e.target.selectionStart;c.innerHTML=benchTable(false);const n=c.querySelector(`[data-bk="${k}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(_){}}}});
+document.addEventListener('change',async e=>{const t=e.target;if(!t)return;
+  if(t.id==='bkCol'){data.bench=data.bench||{vals:{}};data.bench.col=t.value;scheduleSave();renderOut();return;}
+  if(t.id==='bkFile'){const f=t.files&&t.files[0];t.value='';if(!f)return;let txt='';
+    try{txt=await bkPdfText(f);}catch(x){bkSay("Couldn't read that PDF here. Try pasting the report text instead.",true);return;}
+    bkApply(benchParse(txt));}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bkupload],[data-bkparse],[data-bkclear]');if(!b)return;
+  if(b.dataset.bkupload){const f=document.getElementById('bkFile');if(f)f.click();return;}
+  if(b.dataset.bkclear){data.bench={col:'',src:'',vals:{}};scheduleSave();renderOut();return;}
+  const ta=document.getElementById('bkPaste');bkApply(benchParse(ta&&ta.value));});
 function tScen(){const S=P.scen;return `<div class="callout">Best and worst case apply your percentage adjustments (More assumptions) to Most likely revenue and costs. Ending cash is an estimate: Most likely ending cash, moved by the difference in 3-year net income.</div>`+
   simple(['','Worst case','Most likely','Best case'],[{sec:'Revenue'},...[0,1,2].map(y=>['Year '+(y+1),...S.map(s=>s.rev[y])]),{sec:'Total costs (everything except owner draws)'},...[0,1,2].map(y=>['Year '+(y+1),...S.map(s=>s.cost[y])]),
   {sec:'Net income'},...[0,1,2].map(y=>['Year '+(y+1),...S.map(s=>s.ni[y])]),Object.assign(['3-year net income',...S.map(s=>s.tot)],{c:'t'}),Object.assign(['Ending cash, end of Year 3 (estimate)',...S.map(s=>s.cash)],{c:'t'})]);}
-const TABFN={sum:tSum,be:tBE,rev:tRev,exp:tExp,is:tIS,cf:tCF,bs:tBS,loan:tLoan,ratio:tRatio,scen:tScen};
+const TABFN={sum:tSum,be:tBE,rev:tRev,exp:tExp,is:tIS,cf:tCF,bs:tBS,loan:tLoan,ratio:tRatio,bench:tBench,scen:tScen};
 function renderOut(){const el=document.getElementById('out');if(!el)return;P=project();
   el.innerHTML=`<div class="tabs" role="tablist" aria-label="Projections">${TABS.map(([k,l])=>`<button type="button" role="tab" id="tab-${k}" aria-selected="${tab===k}" aria-controls="panel" tabindex="${tab===k?0:-1}" class="tb${tab===k?' on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
   <div id="panel" role="tabpanel" aria-labelledby="tab-${tab}">${TABFN[tab]()}</div>`;}
@@ -781,11 +883,11 @@ document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.close
 function reportParts(){P=project();const keep=[view,tab];const parts=[];
   const sec=(h,fn,v)=>{if(v)view=v;parts.push(`<h3 class="fin-h">${esc(h)}</h3>`+fn().replace(/<div class="swr"[\s\S]*?<\/div>/,''));};
   sec('Summary',tSum);sec('Break-even',tBE);sec('Income statement, Years 1–3',tIS,'ann');sec('Income statement, Year 1 by month',tIS,'y1');sec('Cash flow, Years 1–3',tCF,'ann');sec('Cash flow, Year 1 by month',tCF,'y1');
-  sec('Balance sheets',tBS);sec('Revenue, Years 1–3',tRev,'ann');sec('Expenses, Years 1–3',tExp,'ann');sec('Loans, Years 1–3',tLoan,'ann');sec('Ratios',tRatio);sec('Best and worst case',tScen);[view,tab]=keep;return parts.join('');}
+  sec('Balance sheets',tBS);sec('Revenue, Years 1–3',tRev,'ann');sec('Expenses, Years 1–3',tExp,'ann');sec('Loans, Years 1–3',tLoan,'ann');sec('Ratios',tRatio);if(bkHas())sec('Industry benchmarks',()=>benchTable(true));sec('Best and worst case',tScen);[view,tab]=keep;return parts.join('');}
 function reportHTML(){P=project();const keep=[view,tab];const parts=[];
   const sec=(h,fn,v)=>{if(v)view=v;parts.push(`<h2>${esc(h)}</h2>`+fn().replace(/<div class="swr"[\s\S]*?<\/div>/,''));};
   sec('Summary',tSum);sec('Break-even',tBE);sec('Income statement, Years 1–3',tIS,'ann');sec('Income statement, Year 1 by month',tIS,'y1');sec('Cash flow, Years 1–3',tCF,'ann');sec('Cash flow, Year 1 by month',tCF,'y1');
-  sec('Balance sheets',tBS);sec('Revenue, Years 1–3',tRev,'ann');sec('Expenses, Years 1–3',tExp,'ann');sec('Loans, Years 1–3',tLoan,'ann');sec('Ratios',tRatio);sec('Best and worst case',tScen);[view,tab]=keep;
+  sec('Balance sheets',tBS);sec('Revenue, Years 1–3',tRev,'ann');sec('Expenses, Years 1–3',tExp,'ann');sec('Loans, Years 1–3',tLoan,'ann');sec('Ratios',tRatio);if(bkHas())sec('Industry benchmarks',()=>benchTable(true));sec('Best and worst case',tScen);[view,tab]=keep;
   const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Pro Forma – ${esc(data.biz.name||'My Business')}</title><style>${css}
 body{padding:28px;max-width:1100px;margin:0 auto}.stt{font-size:12px}@media print{h2{break-before:page}h2:first-of-type{break-before:auto}.tw{overflow:visible}}</style></head><body>
