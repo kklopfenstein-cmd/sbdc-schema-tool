@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product pricing calculator</title>
+<meta name="claude:search" content="An interactive pricing calculator for product-based small businesses that sell direct to customers, wholesale to stores, and through distributors. Users enter what one unit costs to make, their channel fees and margins, and a profit goal, and the tool recommends a retail price and shows the wholesale and distributor prices and the profit kept on each. It looks like a navy and red worksheet with a price ladder, channel profit cards, a market check and a monthly profit view. Also known as a cost-plus pricing worksheet, keystone pricing calculator or channel margin calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0E3F75;--red:#C12637;--blue:#0098D3;--bg:light-dark(#F4F4F6,#0b1626);--card:light-dark(#ffffff,#12233a);--ink:light-dark(#14213a,#e8eef6);--mute:light-dark(#5A6E85,#9fb1c6);--line:light-dark(#dfe3ea,#24384f);--field:light-dark(#ffffff,#0e1d31);--ok:light-dark(#0a7c9c,#3cc3e8);--warn:light-dark(#a8640a,#f0b04a);--bad:light-dark(#C12637,#ff6b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;padding:0 16px;border:1px solid var(--line);background:var(--card);font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.money{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;padding:28px 0 26px;border-bottom:6px solid var(--red)}
+.org{font-size:14px;opacity:.85;margin-bottom:8px}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.lede{max-width:62ch;margin:12px 0 0;font-size:17px;opacity:.92}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.bar select{min-height:44px;border-radius:10px;padding:0 12px;border:0;background:#fff;color:#14213a;max-width:100%;font-weight:700}
+.bar button{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.bar button.primary{background:var(--red);border-color:var(--red)}
+.bar .note{font-size:13px;opacity:.8;flex-basis:100%}
+</style>
+<header>
+  <div class="wrap">
+    <div class="org">Miami Valley SBDC · Pricing tools for product-based businesses</div>
+    <h1>Product pricing calculator</h1>
+    <p class="lede">Find a retail price that still makes you money when a store or a distributor takes their cut. Fill in the white boxes from top to bottom — your prices update as you type.</p>
+    <div class="bar">
+      <label for="pick" style="font-weight:700">Product</label>
+      <select id="pick" aria-label="Choose a product"></select>
+      <button id="add" class="primary" type="button">+ New product</button>
+      <button id="dup" type="button">Duplicate</button>
+      <button id="del" type="button">Delete</button>
+      <button id="ex" type="button">Load example</button>
+      <span class="note" id="saveNote">Your products are saved in this browser on this device.</span>
+    </div>
+  </div>
+</header>
+
+<style>
+main{padding:24px 0 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.step h2{font-size:21px;display:flex;gap:12px;align-items:center}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:16px}
+.why{color:var(--mute);margin:6px 0 14px;font-size:15px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.f label{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+.f small{display:block;color:var(--mute);font-size:13px;margin-top:3px;line-height:1.35}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--field);min-height:46px;padding:0 12px}
+.in:focus-within{outline:3px solid var(--blue);outline-offset:1px}
+.in span{color:var(--mute);font-weight:700}
+.in input{border:0;background:transparent;width:100%;padding:10px 6px;outline:none}
+.in input[type=text]{padding-left:0}
+.total{margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--navy);padding-top:12px}
+.total b{font-family:Poppins,sans-serif;font-size:26px}
+.chk{display:grid;gap:10px}
+.chk label{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px;cursor:pointer;background:var(--field)}
+.chk input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.chk em{display:block;font-style:normal;color:var(--mute);font-size:14px}
+.sub{border-left:4px solid var(--blue);padding:4px 0 4px 14px;margin:16px 0}
+.sub h3{font-size:16px;margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--field);font-weight:700;font-size:15px}
+.seg input{accent-color:var(--red)}
+.hide{display:none!important}
+</style>
+<main>
+<div class="wrap grid">
+<form id="form" autocomplete="off" onsubmit="return false">
+
+  <section class="step">
+    <h2><span class="num">1</span>What does one unit cost you?</h2>
+    <p class="why">Count everything it takes to make and package one sellable unit. Include your own time — if you don't pay yourself, the price is too low.</p>
+    <div class="fields">
+      <div class="f" style="grid-column:1/-1"><label for="name">Product name</label><div class="in"><input id="name" type="text" placeholder="e.g. 12 oz granola bag"></div></div>
+      <div class="f"><label for="mat">Materials or ingredients</label><div class="in"><span>$</span><input id="mat" type="number" inputmode="decimal" step="any" min="0"></div><small>Per unit</small></div>
+      <div class="f"><label for="pack">Packaging and labels</label><div class="in"><span>$</span><input id="pack" type="number" inputmode="decimal" step="any" min="0"></div><small>Per unit: box, bag, label, insert</small></div>
+      <div class="f"><label for="mins">Labor time</label><div class="in"><input id="mins" type="number" inputmode="decimal" step="any" min="0"><span>min</span></div><small>Minutes to make one unit</small></div>
+      <div class="f"><label for="wage">Hourly pay</label><div class="in"><span>$</span><input id="wage" type="number" inputmode="decimal" step="any" min="0"><span>/hr</span></div><small>What you pay staff — or yourself</small></div>
+      <div class="f"><label for="ovh">Monthly overhead</label><div class="in"><span>$</span><input id="ovh" type="number" inputmode="decimal" step="any" min="0"></div><small>Rent, utilities, insurance, software</small></div>
+      <div class="f"><label for="vol">Units you make per month</label><div class="in"><input id="vol" type="number" inputmode="decimal" step="any" min="0"></div><small>All products, so overhead is shared fairly</small></div>
+    </div>
+    <div class="total"><span>Your total cost per unit</span><b class="money" id="costOut">$0.00</b></div>
+    <p class="why" id="costParts" style="margin:6px 0 0"></p>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">2</span>Where do you sell it?</h2>
+    <p class="why">Check every way you sell now — or plan to. The price has to work for the channel that pays you the least.</p>
+    <div class="chk">
+      <label><input type="checkbox" id="chD"><span><b>Direct to customers</b><em>Your shop, website, farmers markets, events</em></span></label>
+      <label><input type="checkbox" id="chW"><span><b>Wholesale to stores</b><em>You sell to a shop that resells it</em></span></label>
+      <label><input type="checkbox" id="chX"><span><b>Through a distributor</b><em>A distributor buys from you and sells to stores</em></span></label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">3</span>What does each channel take?</h2>
+    <p class="why">Every channel has its own cut. Not sure? The starting numbers are common rules of thumb — check them against your real agreements.</p>
+
+    <div class="sub" id="secD">
+      <h3>Direct to customers</h3>
+      <div class="fields">
+        <div class="f"><label for="dFee">Payment and platform fees</label><div class="in"><input id="dFee" type="number" inputmode="decimal" step="any" min="0"><span>%</span></div><small>Card processing ~3%; Etsy or Amazon more</small></div>
+        <div class="f"><label for="dShip">Extra cost you cover per sale</label><div class="in"><span>$</span><input id="dShip" type="number" inputmode="decimal" step="any" min="0"></div><small>Free shipping, mailers, market booth share</small></div>
+      </div>
+    </div>
+
+    <div class="sub" id="secS">
+      <h3>Stores that resell it</h3>
+      <div class="fields">
+        <div class="f"><label for="rMar">Store's margin</label><div class="in"><input id="rMar" type="number" inputmode="decimal" step="any" min="0" max="95"><span>%</span></div><small>Most stores expect 40–50% of the shelf price</small></div>
+        <div class="f wOnly"><label for="wFee">Your fees on wholesale orders</label><div class="in"><input id="wFee" type="number" inputmode="decimal" step="any" min="0"><span>%</span></div><small>Card fees, wholesale marketplace cut (e.g. Faire)</small></div>
+        <div class="f wOnly"><label for="wShip">Delivery or shipping per unit</label><div class="in"><span>$</span><input id="wShip" type="number" inputmode="decimal" step="any" min="0"></div><small>What you pay to get it to the store</small></div>
+      </div>
+    </div>
+
+    <div class="sub" id="secX">
+      <h3>Distributor</h3>
+      <div class="fields">
+        <div class="f"><label for="xMar">Distributor's margin</label><div class="in"><input id="xMar" type="number" inputmode="decimal" step="any" min="0" max="95"><span>%</span></div><small>Usually 20–30% of the wholesale price</small></div>
+        <div class="f"><label for="xDed">Promotions and deductions</label><div class="in"><input id="xDed" type="number" inputmode="decimal" step="any" min="0"><span>%</span></div><small>Promo programs, free fills, chargebacks</small></div>
+        <div class="f"><label for="xShip">Freight per unit</label><div class="in"><span>$</span><input id="xShip" type="number" inputmode="decimal" step="any" min="0"></div><small>Getting it to their warehouse</small></div>
+      </div>
+    </div>
+    <p class="why hide" id="noCh" style="margin:0">Check at least one channel in step 2.</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">4</span>Set your profit goal</h2>
+    <p class="why">This is the profit you want to keep on every unit, after all costs, on your lowest-paying channel. Many product businesses aim for 25–35%.</p>
+    <div class="fields">
+      <div class="f"><label for="goal">Minimum profit margin</label><div class="in"><input id="goal" type="number" inputmode="decimal" step="any" min="0" max="90"><span>%</span></div><small>Kept after every cost and cut</small></div>
+      <div class="f"><label for="comp">Competitor shelf price</label><div class="in"><span>$</span><input id="comp" type="number" inputmode="decimal" step="any" min="0"></div><small>Optional: a similar product's retail price</small></div>
+      <div class="f"><label for="own">Test your own retail price</label><div class="in"><span>$</span><input id="own" type="number" inputmode="decimal" step="any" min="0"></div><small>Optional: leave blank to use the recommended price</small></div>
+    </div>
+    <p style="font-weight:700;margin:16px 0 8px">Round the retail price</p>
+    <div class="seg">
+      <label><input type="radio" name="rnd" value="99"> Up to $.99</label>
+      <label><input type="radio" name="rnd" value="00"> Up to whole dollar</label>
+      <label><input type="radio" name="rnd" value="no"> Don't round</label>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="num">5</span>Optional: how many will you sell?</h2>
+    <p class="why">Estimate monthly units in each channel to see where your profit really comes from.</p>
+    <div class="fields">
+      <div class="f qD"><label for="qD">Direct units / month</label><div class="in"><input id="qD" type="number" inputmode="decimal" step="any" min="0"></div></div>
+      <div class="f qW"><label for="qW">Wholesale units / month</label><div class="in"><input id="qW" type="number" inputmode="decimal" step="any" min="0"></div></div>
+      <div class="f qX"><label for="qX">Distributor units / month</label><div class="in"><input id="qX" type="number" inputmode="decimal" step="any" min="0"></div></div>
+    </div>
+  </section>
+</form>
+
+<style>
+.res{position:sticky;top:16px}
+@media(max-width:900px){.res{position:static}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.hero{background:var(--navy);color:#fff;border:0}
+.hero .k{font-size:15px;opacity:.85}
+.hero .big{font-family:Poppins,sans-serif;font-size:clamp(40px,6vw,56px);font-weight:800;line-height:1}
+.hero .tag{display:inline-block;margin-top:8px;font-size:14px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px}
+.ladder{margin-top:20px;display:grid;gap:8px}
+.rung{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px}
+.rung .tr{height:28px;background:rgba(255,255,255,.1);border-radius:6px;overflow:hidden}
+.rung .fl{height:100%;border-radius:6px;transition:width .3s}
+.rung b{text-align:right}
+.rung .x{font-size:12px;opacity:.75;display:block;font-weight:400}
+.panel h2{font-size:19px;margin-bottom:12px}
+.cards{display:grid;gap:12px}
+.ch{border:1px solid var(--line);border-left:6px solid var(--st);border-radius:12px;padding:14px 16px}
+.ch .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.ch h3{font-size:16px}
+.ch .pill{font-size:13px;font-weight:700;color:var(--st)}
+.ch .row{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px;font-size:15px}
+.ch .row div{display:flex;flex-direction:column}
+.ch .row span{color:var(--mute);font-size:13px}
+.ch .row b{font-size:20px;font-family:Poppins,sans-serif}
+.ch p{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.msg{border-radius:12px;padding:12px 14px;font-size:15px;margin-top:10px;background:light-dark(#eef6fb,#0f2a40)}
+.msg.bad{background:light-dark(#fbeef0,#3a1620)}
+.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6em;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}
+.mrow .tr{height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.mrow .fl{height:100%;background:var(--blue);border-radius:6px}
+.mrow b{text-align:right}
+.mt{display:flex;justify-content:space-between;border-top:2px solid var(--navy);padding-top:10px;margin-top:6px;font-weight:700}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts button.primary{background:var(--red);color:#fff;border-color:var(--red)}
+</style>
+<aside class="res" aria-live="polite">
+  <div class="panel hero">
+    <div class="k" id="heroK">Recommended retail price</div>
+    <div class="big money" id="heroP">—</div>
+    <div class="tag" id="heroT">Enter your costs to begin</div>
+    <div class="ladder" id="ladder"></div>
+  </div>
+
+  <div class="panel">
+    <h2>What you keep on each sale</h2>
+    <div class="cards" id="cards"></div>
+    <div id="market"></div>
+  </div>
+
+  <div class="panel" id="monthly">
+    <h2>Monthly profit by channel</h2>
+    <div id="mBody"></div>
+  </div>
+
+  <div class="panel">
+    <div class="acts">
+      <button class="primary" id="copy" type="button">Copy price summary</button>
+    </div>
+    <p class="why" id="copyNote" style="margin:10px 0 0">Paste the summary into an email, notes or your price sheet.</p>
+  </div>
+</aside>
+</div>
+</main>
+
+<style>
+footer{background:var(--navy);color:#fff;padding:22px 0;font-size:14px}
+footer p{margin:0;opacity:.85;max-width:80ch}
+</style>
+<footer><div class="wrap"><p>How it works: the tool finds the price each channel needs to hit your profit goal, then picks the highest so every channel works. Stores and distributors take their cut from the shelf price down: retail × (1 − store margin) = wholesale; wholesale × (1 − distributor margin) = distributor price. Sell direct at the same retail price stores charge so you never undercut your own retailers. Questions? Talk it through with your SBDC advisor.</p></div></footer>
+
+<script>
+{
+const KEY='mvsbdc-pricing-v1';
+const NUM=['mat','pack','mins','wage','ovh','vol','dFee','dShip','rMar','wFee','wShip','xMar','xDed','xShip','goal','comp','own','qD','qW','qX'];
+const CHK=['chD','chW','chX'];
+const blank=()=>({id:'p'+Date.now()+Math.floor(Math.random()*999),name:'',mat:'',pack:'',mins:'',wage:'',ovh:'',vol:'',dFee:3,dShip:0,rMar:50,wFee:3,wShip:0,xMar:25,xDed:5,xShip:0,goal:30,comp:'',own:'',qD:'',qW:'',qX:'',chD:true,chW:true,chX:false,rnd:'99'});
+const example=()=>Object.assign(blank(),{name:'12 oz granola bag (sample)',mat:1.6,pack:0.45,mins:2,wage:16,ovh:800,vol:2000,dFee:3,dShip:0,rMar:50,wFee:3,wShip:0.25,xMar:25,xDed:5,xShip:0.25,goal:30,comp:12.99,qD:150,qW:300,qX:600,chD:true,chW:true,chX:true});
+const $=id=>document.getElementById(id);
+const f$=n=>'$'+(isFinite(n)?n:0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>isFinite(n)?(Math.round(n*1000)/10)+'%':'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={products:[],current:null};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.products)&&s.products.length)store=s;}catch(e){}
+if(!store.products.length){const p=example();store.products=[p];store.current=p.id;}
+const cur=()=>store.products.find(p=>p.id===store.current)||store.products[0];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){$('saveNote').textContent='This browser is not saving products — copy your summary before you leave.';}};
+
+function fillPick(){const c=cur();$('pick').innerHTML=store.products.map((p,i)=>'<option value="'+esc(p.id)+'"'+(p.id===c.id?' selected':'')+'>'+esc(p.name||('Untitled product '+(i+1)))+'</option>').join('');}
+function load(){const p=cur();$('name').value=p.name||'';NUM.forEach(k=>$(k).value=(p[k]===''||p[k]==null)?'':p[k]);CHK.forEach(k=>$(k).checked=!!p[k]);document.querySelectorAll('input[name=rnd]').forEach(r=>r.checked=r.value===(p.rnd||'99'));fillPick();calc();}
+function read(){const p=cur();p.name=$('name').value;NUM.forEach(k=>p[k]=$(k).value);CHK.forEach(k=>p[k]=$(k).checked);const r=document.querySelector('input[name=rnd]:checked');p.rnd=r?r.value:'99';save();}
+const v=k=>{const x=parseFloat($(k).value);return isFinite(x)?x:0};
+const has=k=>$(k).value.trim()!==''&&isFinite(parseFloat($(k).value));
+
+function roundUp(x,m){if(!(x>0))return x;if(m==='99')return Math.ceil(x+0.01)-0.01;if(m==='00')return Math.ceil(x-1e-9);return Math.round(x*100)/100;}
+
+function calc(){
+  const labor=v('mins')/60*v('wage'),ovhU=v('vol')>0?v('ovh')/v('vol'):0;
+  const cost=v('mat')+v('pack')+labor+ovhU;
+  $('costOut').textContent=f$(cost);
+  $('costParts').textContent='Materials '+f$(v('mat'))+' · Packaging '+f$(v('pack'))+' · Labor '+f$(labor)+' · Overhead '+f$(ovhU);
+  const D=$('chD').checked,W=$('chW').checked,X=$('chX').checked;
+  $('secD').classList.toggle('hide',!D);$('secS').classList.toggle('hide',!(W||X));$('secX').classList.toggle('hide',!X);
+  document.querySelectorAll('.wOnly').forEach(e=>e.classList.toggle('hide',!W));
+  $('noCh').classList.toggle('hide',D||W||X);
+  document.querySelector('.qD').classList.toggle('hide',!D);document.querySelector('.qW').classList.toggle('hide',!W);document.querySelector('.qX').classList.toggle('hide',!X);
+  const m=v('goal')/100,dF=v('dFee')/100,rM=v('rMar')/100,wF=v('wFee')/100,xM=v('xMar')/100,xD=v('xDed')/100;
+  const rnd=(document.querySelector('input[name=rnd]:checked')||{}).value||'99';
+  const errs=[];const need=[];
+  if(D){const d=1-dF-m;d>0?need.push({c:'Direct',msrp:(cost+v('dShip'))/d}):errs.push('direct fees plus your goal are 100% or more');}
+  if(W){const d=1-wF-m;d>0&&rM<1?need.push({c:'Wholesale',msrp:(cost+v('wShip'))/d/(1-rM)}):errs.push('wholesale fees plus your goal are 100% or more');}
+  if(X){const d=1-xD-m;d>0&&rM<1&&xM<1?need.push({c:'Distributor',msrp:(cost+v('xShip'))/d/(1-xM)/(1-rM)}):errs.push('distributor deductions plus your goal are 100% or more');}
+  const ready=cost>0&&(D||W||X)&&!errs.length;
+  if(!ready){
+    $('heroK').textContent='Recommended retail price';$('heroP').textContent='—';
+    $('heroT').textContent=errs.length?'Check step 3: '+errs[0]:(!(D||W||X)?'Choose a channel in step 2':'Enter your costs in step 1');
+    $('ladder').innerHTML='';$('cards').innerHTML='';$('market').innerHTML='';$('mBody').innerHTML='';last=null;return;
+  }
+  const drv=need.reduce((a,b)=>b.msrp>a.msrp?b:a);
+  const rec=roundUp(drv.msrp,rnd);
+  const testing=has('own')&&v('own')>0;
+  const msrp=testing?v('own'):rec;
+  const wp=Math.round(msrp*(1-rM)*100)/100,xp=Math.round(wp*(1-xM)*100)/100;
+  $('heroK').textContent=testing?'Your test retail price':'Recommended retail price';
+  $('heroP').textContent=f$(msrp);
+  $('heroT').textContent=testing?('Recommended is '+f$(rec)+' — see how yours compares below'):('Set by your '+drv.c.toLowerCase()+' channel, the one that pays you least');
+  const rungs=[{l:'Your cost',p:cost,c:'#5A6E85'}];
+  if(X)rungs.push({l:'Distributor pays you',p:xp,c:'#0098D3'});
+  if(W||X)rungs.push({l:'Store pays (wholesale)',p:wp,c:'#5fb8e6'});
+  rungs.push({l:'Shelf / retail price',p:msrp,c:'#C12637'});
+  const top=Math.max(...rungs.map(r=>r.p));
+  $('ladder').innerHTML=rungs.map(r=>'<div class="rung"><span>'+r.l+'</span><div class="tr"><div class="fl" style="width:'+Math.max(2,r.p/top*100)+'%;background:'+r.c+'"></div></div><b class="money">'+f$(r.p)+(r.l==='Your cost'?'':'<span class="x">'+(r.p/cost).toFixed(1)+'× cost</span>')+'</b></div>').join('');
+  const ch=[];
+  if(D){const fee=msrp*dF+v('dShip');ch.push({k:'D',n:'Direct to customers',price:msrp,fee,profit:msrp-fee-cost,lbl:'You sell at'});}
+  if(W){const fee=wp*wF+v('wShip');ch.push({k:'W',n:'Wholesale to stores',price:wp,fee,profit:wp-fee-cost,lbl:'You sell at'});}
+  if(X){const fee=xp*xD+v('xShip');ch.push({k:'X',n:'Through a distributor',price:xp,fee,profit:xp-fee-cost,lbl:'You sell at'});}
+  ch.forEach(c=>{c.mg=c.price>0?c.profit/c.price:0;
+    if(c.profit<=0){c.st='var(--bad)';c.s='Losing money';c.tip='Each sale costs you '+f$(-c.profit)+'. Raise the price or cut costs before selling here.';}
+    else if(c.mg+1e-9>=m){c.st='var(--ok)';c.s='Meets your goal';c.tip='';}
+    else if(c.mg>=m-0.1){c.st='var(--warn)';c.s='Below your goal';c.tip='Profitable, but under your '+pct(m)+' goal.';}
+    else{c.st='var(--bad)';c.s='Too thin';c.tip='Very little left per unit. One returned case or promo could wipe it out.';}});
+  $('cards').innerHTML=ch.map(c=>'<div class="ch" style="--st:'+c.st+'"><div class="top"><h3>'+c.n+'</h3><span class="pill">'+c.s+'</span></div><div class="row"><div><span>'+c.lbl+'</span><b class="money">'+f$(c.price)+'</b></div><div><span>Fees and costs</span><b class="money">'+f$(c.fee+cost)+'</b></div><div><span>You keep</span><b class="money">'+f$(c.profit)+'</b></div><div><span>Margin</span><b>'+pct(c.mg)+'</b></div></div>'+(c.tip?'<p>'+c.tip+'</p>':'')+'</div>').join('');
+  let mk='';
+  if(has('comp')&&v('comp')>0){const cp=v('comp'),diff=(msrp-cp)/cp;
+    if(diff>0.15)mk='<div class="msg bad"><b>Market check:</b> '+f$(msrp)+' is '+pct(diff)+' above the competitor at '+f$(cp)+'. Shoppers will need a clear reason to pay more — better ingredients, size, story — or look for ways to lower your cost per unit.</div>';
+    else if(diff>0)mk='<div class="msg"><b>Market check:</b> '+pct(diff)+' above the competitor at '+f$(cp)+'. That can work if your label and display show the value.</div>';
+    else mk='<div class="msg"><b>Market check:</b> '+pct(-diff)+' below the competitor at '+f$(cp)+'. You may have room to charge more.</div>';}
+  if(testing&&msrp<rec)mk+='<div class="msg bad">Your test price is '+f$(rec-msrp)+' under the recommended price, so at least one channel misses your goal.</div>';
+  $('market').innerHTML=mk;
+  const q={D:v('qD'),W:v('qW'),X:v('qX')};const ms=ch.map(c=>({n:c.n,u:q[c.k],p:c.profit*q[c.k],r:c.price*q[c.k]}));
+  const tot=ms.reduce((a,b)=>a+b.p,0),rev=ms.reduce((a,b)=>a+b.r,0),mx=Math.max(...ms.map(x=>Math.abs(x.p)),0.01);
+  $('mBody').innerHTML=ms.some(x=>x.u>0)?ms.map(x=>'<div class="mrow"><span>'+x.n.split(' ')[0]+(x.n.startsWith('Through')?' distributor':'')+'</span><div class="tr"><div class="fl" style="width:'+Math.max(0,x.p/mx*100)+'%;'+(x.p<0?'background:var(--red);width:'+(-x.p/mx*100)+'%':'')+'"></div></div><b class="money">'+f$(x.p)+'</b></div>').join('')+'<div class="mt"><span>Sales '+f$(rev)+'</span><span>Profit '+f$(tot)+'</span></div>':'<p class="why" style="margin:0">Add monthly units in step 5 to see this.</p>';
+  last={name:$('name').value||'Product',cost,msrp,rec,testing,ch,tot,rev,showM:ms.some(x=>x.u>0)};
+}
+let last=null;
+
+$('form').addEventListener('input',()=>{read();calc();if(document.activeElement===$('name'))fillPick();});
+$('form').addEventListener('change',()=>{read();calc();});
+$('pick').addEventListener('change',e=>{store.current=e.target.value;save();load();});
+$('add').addEventListener('click',()=>{const p=blank();store.products.push(p);store.current=p.id;save();load();$('name').focus();});
+$('dup').addEventListener('click',()=>{const p=Object.assign({},cur(),{id:'p'+Date.now()});p.name=(p.name||'Product')+' copy';store.products.push(p);store.current=p.id;save();load();});
+let armed=false;
+$('del').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Tap again to delete';setTimeout(()=>{armed=false;e.target.textContent='Delete';},3000);return;}
+  armed=false;e.target.textContent='Delete';store.products=store.products.filter(p=>p.id!==store.current);if(!store.products.length)store.products=[blank()];store.current=store.products[0].id;save();load();});
+$('ex').addEventListener('click',()=>{const p=example();store.products.push(p);store.current=p.id;save();load();});
+$('copy').addEventListener('click',async()=>{
+  if(!last){$('copyNote').textContent='Fill in your costs first.';return;}
+  const L=['Pricing summary: '+last.name,'Cost per unit: '+f$(last.cost),(last.testing?'Test retail price: ':'Retail price: ')+f$(last.msrp)+(last.testing?' (recommended '+f$(last.rec)+')':''),''];
+  last.ch.forEach(c=>L.push(c.n+': sell at '+f$(c.price)+', keep '+f$(c.profit)+' per unit ('+pct(c.mg)+') — '+c.s));
+  if(last.showM)L.push('','Estimated monthly sales '+f$(last.rev)+', profit '+f$(last.tot));
+  try{await navigator.clipboard.writeText(L.join('\n'));$('copyNote').textContent='Copied — paste it anywhere.';}catch(err){$('copyNote').textContent='Copy was blocked here. Select and copy the numbers on this page instead.';}
+});
+load();
+}
+</script>
+</body>
+</html>
