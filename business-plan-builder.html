@@ -91,6 +91,8 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--head);padding:6p
 .dl ul{margin:6px 0 12px 18px;padding:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:860px){.app{grid-template-columns:1fr}.rail{position:static;height:auto}}
+.exbar{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--sky);border:2px solid var(--navy);border-radius:8px;padding:9px 14px}.exbar[hidden]{display:none}.exbar p{margin:0;font-size:15px}
+.exmode #bSave,.exmode #bOpen,.exmode #bEx,.exmode #bClr,.exmode #pfEx,.exmode #pfClr,.exmode .add,.exmode button.x{display:none}.exmode #view :is(input,textarea,select),.exmode #pfWrap :is(input,textarea,select){cursor:default;opacity:1}
 @media print{.rail,.bar,.add,.x{display:none}.app{display:block}}
 .btn.pri{text-decoration:none;display:inline-block}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--border);margin:6px 0 14px}
@@ -128,6 +130,9 @@ svg.chart .rl{fill:var(--ink);font-size:12px;font-weight:700;font-family:var(--s
 svg.chart .hit{fill:transparent}svg.chart .hit:hover{fill:light-dark(rgba(14,63,117,.08),rgba(255,255,255,.08))}
 .mbg{position:fixed;inset:0;background:rgba(10,20,35,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 .mdl{background:var(--card);color:var(--ink);border-radius:10px;padding:20px 22px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.mrw{max-width:720px;display:flex;flex-direction:column;max-height:calc(100vh - 32px)}.mrb{overflow:auto;margin:0 0 14px}.mrb h3{margin:0 0 10px}.mrb .btn{margin:0}.mrb ul{margin:0 0 14px;padding-left:20px;font-size:15px}.mrb li{margin:0 0 5px}
+.mrq{border:1px solid var(--border);border-radius:8px;padding:8px 12px 10px;margin:0 0 12px;min-width:0}.mrq legend{font-weight:700;color:var(--head);font-size:15px;padding:0 5px}.mrq label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:14.5px}.mrq label:has(input:checked){background:var(--sky)}.mrq input{width:17px;height:17px;margin:3px 0 0;flex:none}.mrt{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+.mrbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 6px}.mrh{margin:0 0 20px;font-size:14px;color:var(--muted)}
 .mdl p{margin:0 0 16px;font-size:16px}.mbtns{display:flex;gap:8px;justify-content:flex-end}
 .notice{flex-basis:100%;font-size:14px;font-weight:600;color:var(--olive-ink);display:none}.notice.show{display:block}.notice.bad{color:var(--red)}
 .pfoot{margin-top:48px;padding-top:20px;border-top:1px solid var(--border)}
@@ -274,21 +279,22 @@ input[type=color]{width:46px;height:36px;padding:2px;cursor:pointer}
     <button class="btn pri" type="button" data-go="preview" id="bSee">Preview &amp; print</button>
     <button class="btn" id="bSave" type="button">Save backup</button>
     <button class="btn" id="bOpen" type="button">Open backup</button>
-    <button class="btn" id="bEx" type="button">Load example</button>
+    <button class="btn" id="bEx" type="button">See the example</button>
     <button class="btn" id="bClr" type="button">Start over</button>
     <span class="saved" id="saved" role="status">Saved</span>
+    <div class="exbar" id="exBar" role="status" hidden><p><b>You are looking at the example.</b> Your own plan is saved and hasn’t changed.</p><button class="btn pri" id="bBack" type="button">Back to my plan</button></div>
     <div class="notice" id="notice" role="status" aria-live="polite"></div>
   </div>
   <input type="file" id="bFile" accept=".json,application/json" hidden>
   <input type="file" id="logoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
   <div id="view"></div>
   <div id="pfWrap" hidden>
-    <h2 id="w7top"><small>WEEK 7 · VIRTUAL</small>Pro forma</h2>
+    <h2 id="w7top"><small>SESSION 3</small>Pro forma</h2>
     <p class="lede">Turn the numbers on your checklist into three years of projections: income statement, cash flow, balance sheets, break-even and loan schedule. Fill in each part below; your projections build at the bottom as you type, and they go into your finished plan automatically.</p>
     <div id="w7hw"></div>
     <div class="callout">Use the <b>revenue streams</b> and <b>cost structure</b> blocks of your canvas, your numbers checklist, your hiring plan (for <b>Team &amp; payroll</b>) and your marketing budget (for <b>Operating expenses</b>). Already built your numbers in the MVSBDC Pro Forma tool? Use <b>Open backup</b> at the top and choose that backup file.</div>
     <nav class="jump" aria-label="Pro forma sections"><a href="#s41">Forecast start</a><a href="#s42">Startup costs</a><a href="#s43">What you sell</a><a href="#s44">Busy and slow months</a><a href="#s45">Getting paid</a><a href="#s46">Costs that rise with sales</a><a href="#s47">Operating expenses</a><a href="#s51">Service pricing</a><a href="#s52">Product pricing</a><a href="#s61">Team &amp; payroll</a><a href="#s62">Funding</a><a href="#smore">More assumptions</a><a href="#sout">Your projections</a><a href="#sw7x">Executive summary</a></nav>
-    <div class="pfbar"><button class="btn" id="pfDl" type="button">Download financial report</button><button class="btn" id="pfEx" type="button">Load example numbers</button><button class="btn" id="pfClr" type="button">Clear the numbers</button><button class="btn" id="pfSave" type="button" hidden>Save numbers</button><button class="btn" id="pfOpen" type="button" hidden>Open numbers</button></div>
+    <div class="pfbar"><button class="btn" id="pfDl" type="button">Download financial report</button><button class="btn" id="pfEx" type="button">See the example numbers</button><button class="btn" id="pfClr" type="button">Clear the numbers</button><button class="btn" id="pfSave" type="button" hidden>Save numbers</button><button class="btn" id="pfOpen" type="button" hidden>Open numbers</button></div>
     <input type="file" id="pfFile" accept=".json,application/json" hidden>
     <div id="pfForm"><p>Loading…</p></div>
     <section id="w7x" class="w7x"></section>
@@ -554,7 +560,7 @@ document.getElementById('pfFile').addEventListener('change',e=>{const file=e.tar
     if(j.tool==='mvsbdc-proforma-inputs'&&j.data)d=deepMerge(defaultData(),j.data);else if(j.planData)d=fromBuilder(j.planData);else throw 0;
     askConfirm('Replace everything in the form with the file you chose?','Replace').then(ok=>{if(!ok)return;data=d;scheduleSave();render();notify('Your numbers are in. Check each section and your projections.');});}
     catch(err){notify("Couldn't read that file. Choose a backup saved from this form.",true);}e.target.value='';};rd.readAsText(file);});
-document.getElementById('pfEx').addEventListener('click',async()=>{const empty=JSON.stringify(data)===JSON.stringify(defaultData());if(!empty&&!(await askConfirm('Replace what is in the form with the water-treatment example?','Load example')))return;data=exampleData();scheduleSave();render();notify('Example loaded. Scroll down to see the projections.');});
+document.getElementById('pfEx').addEventListener('click',()=>window.__example.open());
 document.getElementById('pfClr').addEventListener('click',async()=>{if(!(await askConfirm('Clear the whole form and start over? Save a backup first if you want to keep it.','Clear the form')))return;data=defaultData();scheduleSave();render();document.getElementById('w7top').scrollIntoView();notify('The numbers are cleared.');});
 /* in-page confirm and notice: browser pop-ups are blocked inside Claude */
 function askConfirm(msg,ok){return new Promise(res=>{const bg=document.createElement('div');bg.className='mbg';
@@ -592,7 +598,7 @@ function fromBuilder(p){const d=defaultData(),f=p.s4||{},s5=p.s5||{},s6=p.s6||{}
 async function download(btn){const old=btn.textContent;btn.disabled=true;btn.textContent='Building your report…';
   try{await saveBlob(new Blob([reportHTML()],{type:'text/html'}),'Pro Forma - '+(String(data.biz.name||'My Business').replace(/[^A-Za-z0-9 ._-]+/g,'').trim()||'My Business')+'.html');}
   catch(e){notify(e.message||'Something went wrong building the report.',true);}finally{btn.disabled=false;btn.textContent=old;}}
-window.__pf={setData:d=>{data=d;},exampleData,fromBuilder,project,reportHTML,renderOut:()=>renderOut(),getData:()=>data,reload:d=>{data=deepMerge(defaultData(),d||{});render();renderOut();},reportParts:()=>reportParts()};
+window.__pf={def:()=>defaultData(),setData:d=>{data=d;},exampleData,fromBuilder,project,reportHTML,renderOut:()=>renderOut(),getData:()=>data,reload:d=>{data=deepMerge(defaultData(),d||{});render();renderOut();},reportParts:()=>reportParts()};
 /* ================= PROJECTIONS: 36 months, same rules as the MVSBDC Pro Forma workbook ================= */
 function project(){const f=data.s4,s6=data.s6,mo=data.more,t=s6.tax,sc=data.scenario,M=36;
   const Z=()=>new Array(M).fill(0),sum=(a,i0,i1)=>{let s=0;for(let i=i0;i<i1;i++)s+=a[i];return s;},yr=i=>Math.floor(i/12);
@@ -1044,7 +1050,8 @@ let store={plan:defaultPlan(),fin:null,week:'start'};
 try{const raw=localStorage.getItem(KEY);if(raw){const j=JSON.parse(raw);store.plan=migrate(deepMerge(defaultPlan(),j.plan||{}));store.fin=j.fin||null;store.week=j.week||'start';}}catch(e){}
 let plan=store.plan;
 let saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{store.plan=plan;
+let exBack=null; /* while the example is open: the person's own plan, kept here and in browser storage */
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{store.plan=plan;if(exBack){renderRail();return;}
   try{localStorage.setItem(KEY,JSON.stringify(store));const s=document.getElementById('saved');s.classList.add('show');setTimeout(()=>s.classList.remove('show'),1200);}
   catch(e){notify('This browser could not save your work. Use Save backup to keep a copy.',true);}
   renderRail();},400);}
@@ -1210,7 +1217,7 @@ ${call('You submitted a Business Model Canvas to join this cohort. Keep it open 
 <li><b>Work session by session.</b> Click a page on the left, or use the Next button at the bottom of each page. A check mark appears beside a page when its main questions are answered.</li>
 <li><b>Write in plain sentences.</b> What you type here is what prints in your plan. Short and specific beats long and general: numbers, names and examples make a plan believable.</li>
 <li><b>Use the tables.</b> Click <b>+ Add</b> for another row and <b>×</b> to remove one. Leave anything blank that doesn't apply; blank parts stay out of the finished plan.</li>
-<li><b>Want to see a finished plan first?</b> Click <b>Load example</b> to fill the builder with a sample water treatment company. Click <b>Start over</b> when you're ready for your own.</li>
+<li><b>Want to see a finished plan first?</b> Click <b>See the example</b> to look through a sample water treatment company, page by page. Your own plan stays saved while you look. Click <b>Back to my plan</b> to return to it.</li>
 <li><b>See your plan any time.</b> <b>Preview &amp; print</b>, at the bottom of the list, shows the whole plan as it will print, and lets you download it to print, save as a PDF or open in Word.</li>
 </ol>
 <h3>Saving your work</h3>
@@ -1244,7 +1251,9 @@ ${navFoot('w1')}`;
 
 V.w2=()=>`${weekHead('w2','Show that real customers want what you sell, how many of them there are, and who else is competing for them.')}
 ${thisWeek(['Describe your ideal customer','Researching your market step by step with the MVSBDC Market Research Builder','Primary and secondary research, and free sources through the SBDC','Size your market from the bottom up','Find and compare your competitors','Planning a customer survey with the MVSBDC Customer Survey Builder'],['Work through the Market Research Builder and bring your research into this page','Build and launch your customer survey, and talk to at least 10 potential customers','Finish your competitor table and SWOT','List each source behind your numbers, primary or secondary'],'Before Session 2')}
-${call(`<b>Do your research in the <a href="${MARKET_URL}" target="_blank" rel="noopener">MVSBDC Market Research Builder</a>.</b> It walks you through your industry, your customers, a bottom-up market size, a competitor comparison, and your research sources, with links to free data for each step. When you finish, click <b>Save backup</b> there, then <b>Open backup</b> here: your research fills in the questions on this page you have not answered yet. Nothing you already wrote changes.`)}
+${call(`<b>Do your research in the <a href="${MARKET_URL}" target="_blank" rel="noopener">MVSBDC Market Research Builder</a>.</b> It walks you through your industry, your customers, a bottom-up market size, a competitor comparison, and your research sources, with links to free data for each step. When you finish, or any time you update your research, come back here and click the button below.`)}
+<div class="mrbar"><button class="btn pri" type="button" id="bMarket">Bring in my market research</button><button class="lk" type="button" id="bMarketFile">I did my research on another computer</button></div>
+<p class="hint mrh">Blank questions get filled in. If you already wrote something different here, you choose which answer to keep.</p>
 ${sub('Your customer')}
 ${fld('Who is your customer?','w2.demo',{area:true,rows:2,hint:'for consumers: age, location, income, life stage. For businesses: industry, size, who makes the buying decision'})}
 ${fld('What do they need, and what is frustrating them now?','w2.needs',{area:true,rows:2})}
@@ -1257,6 +1266,7 @@ ${fld('How many potential customers can you realistically reach?','w2.size',{hin
 ${fld('Your market size, step by step','w2.tam',{area:true,rows:4,ph:'Example: 8,000 households in my area × 5% who buy each year × $400 per purchase = $160,000 a year'})}
 ${fld('Trends in your market','w2.trends',{area:true,rows:2,hint:'growth or decline, technology, regulation, prices'})}
 ${sub('Competitors')}
+${blank(plan.w1.vpDiff)?'':call(`<b>Fill in "How you are different" for each competitor.</b> In your value proposition you said: “${esc(plan.w1.vpDiff)}” Which part of that matters most against each one?`)}
 ${dyn('w2.competitors',[{key:'name',label:'Competitor',w:'22%'},{key:'strengths',label:'Strengths'},{key:'weaknesses',label:'Weaknesses'},{key:'diff',label:'How you are different'}],'Add competitor')}
 ${sub('SWOT')}
 ${call('Strengths and weaknesses are inside your business; opportunities and threats come from the market. Put each item on its own line.')}
@@ -1798,7 +1808,7 @@ document.getElementById('bFile').addEventListener('change',e=>{const file=e.targ
     else if(j.tool==='mvsbdc-process-inputs'&&j.plan){const pl=j.plan;if(await askConfirm(`Bring in your process map${pl.name?' ('+pl.name+')':''}? The map goes into Operations and your plan${blank(plan.w3.process)?', and its steps fill in how you deliver':''}.`,'Bring it in')){
       let n=0;if(typeof pl.png==='string'&&/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(pl.png)&&pl.png.length<6e6){plan.w3.mapImg=pl.png;plan.w3.mapName=String(pl.name||'');n++;}
       if(blank(plan.w3.process)&&!blank(pl.text)){plan.w3.process=String(pl.text);n++;}save();show('w3',true);notify(n?'Your process map is on the Operations page.':'That backup has no map in it. Open the process map builder, check the map, and save the backup again.',!n);}}
-    else if(j.tool==='mvsbdc-market-research'&&j.data){if(await askConfirm('Bring in your market research? It fills in the market questions you have not answered yet and adds your research sources. Nothing you already wrote changes.','Bring it in')){const n=fromMarket(j);save();show('w2',true);notify(n?'Your market research is on the Market page. Check each answer, and fill in how you are different from each competitor.':'Nothing to fill in: the Market page already has those answers.');}}
+    else if(j.tool==='mvsbdc-market-research'&&j.data)bringMarket(j);
     else if(j.tool==='mvsbdc-survey-inputs'&&j.data){if(await askConfirm('Bring in your customer survey results? They fill in the Market page (what you learned from customers) and add the survey to your research sources. Nothing you already wrote changes.','Bring it in')){const n=fromSurvey(j.data);save();rerender();notify(n?'Your survey results are on the Market page. Check them and add detail.':'Nothing to fill in: the Market page already has those answers.');}}
     else if(j.tool==='mvsbdc-bmc-inputs'&&j.data){if(await askConfirm('Bring in your Business Model Canvas? It fills in matching questions you have not answered yet; nothing you already wrote changes.','Bring it in')){const n=fromCanvas(j.data);save();rerender();notify(n?`Your canvas filled in ${n} ${n===1?'answer':'answers'}. Check Sessions 1 and 2.`:'Your plan already has answers everywhere the canvas fits. Nothing changed.');}}
     else if(j.planData){if(await askConfirm('Bring in your STRIVE business plan? This replaces what is in this builder.','Bring it in')){loadAll(fromStrive(j.planData),window.__pf.fromBuilder(j.planData));notify('Your STRIVE plan came in. Check each page; some STRIVE answers fit differently here.');}}
@@ -1812,19 +1822,59 @@ function fromSurvey(s){let n=0;const b=s.biz||{},I=s.intro||{};
   if(ex>=0){if(src[ex].name!==nm){src[ex].name=nm;n++;}}
   else{const row={name:nm,type:'Primary',supports:'Customer research',learned:tk};const e=src.findIndex(r=>blank(r.name));if(e>=0)src[e]=row;else src.push(row);plan.w2.sources=src;n++;}
   return n;}
-function fromMarket(j){let n=0;const m=j.planW2||{},d=j.data||{},b=d.biz||{};const S=v=>String(v==null?'':v).trim();
-  const put=(path,v)=>{v=S(v);if(blank(v)||!blank(getP(path)))return;setP(path,v);n++;};
-  put('basics.name',b.name);put('basics.owner',b.by);
-  ['demo','needs','alt','interviews','size','tam','trends'].forEach(k=>put('w2.'+k,m[k]));
-  put('w1.vpDiff',(d.comp||{}).diff);
-  const sw=m.swot||{};put('w2.swot.o',sw.o);put('w2.swot.t',sw.t);
-  const comps=(Array.isArray(m.competitors)?m.competitors:[]).filter(r=>r&&!blank(r.name));const cur=plan.w2.competitors||[];
-  if(comps.length&&!cur.some(r=>!blank(r.name)||!blank(r.strengths)||!blank(r.weaknesses))){plan.w2.competitors=comps.map(r=>({name:S(r.name),strengths:S(r.strengths),weaknesses:S(r.weaknesses),diff:''}));n++;}
-  const src=(plan.w2.sources||[]).filter(r=>Object.values(r).some(v=>!blank(v)));const have=new Set(src.map(r=>S(r.name).toLowerCase()));let added=0;
-  (Array.isArray(m.sources)?m.sources:[]).forEach(r=>{const nm=S(r&&r.name);if(!nm||have.has(nm.toLowerCase()))return;have.add(nm.toLowerCase());
-    src.push({name:nm,type:SRCTYPES.includes(r.type)?r.type:'',supports:SUPPORTS.includes(r.supports)?r.supports:'',learned:S(r.learned)});added++;});
-  if(added){plan.w2.sources=src;n++;}
-  return n;}
+/* ---------- market research hand-off: read it from this browser or from a file, then review before anything changes ---------- */
+const MR_KEY='mvsbdc-market-research-v1';
+/* same rules as planFields() in market-research-builder.html: keep the two in step */
+function marketFields(d){const A=v=>Array.isArray(v)?v.filter(Boolean):[],S=v=>v==null?'':String(v);const num=v=>{const n=parseFloat(S(v).replace(/[$,%\s]/g,''));return isFinite(n)?n:0;};const int=n=>Math.round(n).toLocaleString('en-US');
+  const segs=A(d.segs).filter(x=>!blank(x.name)||!blank(x.need)),rows=A((d.size||{}).rows).filter(x=>!blank(x.count)||!blank(x.price)),biz=d.biz||{},prim=d.prim||{},comp=d.comp||{},find=d.find||{};
+  const buy=x=>num(x.count)*num(x.pct)/100,mkt=x=>buy(x)*num(x.freq)*num(x.price),sam=rows.reduce((a,x)=>a+mkt(x),0),buyers=rows.reduce((a,x)=>a+buy(x),0);
+  return {demo:segs.map(x=>[x.name,x.age,x.income,x.life,x.industry,x.bsize,x.role,x.where].filter(v=>!blank(v)).join('; ')).join('\n'),needs:segs.map(x=>x.need).filter(v=>!blank(v)).join('\n'),alt:segs.map(x=>x.today).filter(v=>!blank(v)).join('\n'),
+    interviews:[prim.count,prim.learned].filter(v=>!blank(v)).join(': '),size:buyers?`${int(buyers)} customers buy each year in ${biz.area||'our area'}`:'',
+    tam:rows.map(x=>`${x.seg||'Customers'}: ${int(num(x.count))} × ${num(x.pct)}% × ${num(x.freq)} purchases × ${money(num(x.price))} = ${money(mkt(x))}`).join('\n')+(sam?`\nTotal: ${money(sam)} a year`:''),
+    trends:A((d.ind||{}).trends).filter(x=>!blank(x.trend)).map(x=>x.trend+(x.effect?` (${S(x.effect).toLowerCase()})`:'')).join('\n'),
+    competitors:A(comp.rows).filter(x=>!blank(x.name)).map(x=>({name:x.name,strengths:x.strengths,weaknesses:x.weaknesses})),
+    swot:{o:find.o,t:find.t},sources:A(find.sources).filter(x=>!blank(x.name))};}
+const mrT=v=>String(v==null?'':v).trim(),mrN=v=>mrT(v).replace(/\s+/g,' ');
+/* sorts the research into: answers to fill in, and answers that differ from the plan. plan.marketIn remembers what was brought in last time */
+function marketDiff(j){const d=j.data||{},b=d.biz||{},m=j.planW2||marketFields(d),sw=m.swot||{},last=plan.marketIn||{},add=[],ask=[],seen={};let any=false;
+  const item=(key,label,cur,inc,apply)=>{inc=mrT(inc);if(!inc)return;any=true;seen[key]=inc;cur=mrT(cur);if(mrN(cur)===mrN(inc))return;
+    if(!cur){add.push({label,apply});return;}
+    if(last[key]!=null&&mrN(last[key])===mrN(inc))return;
+    ask.push({label,cur,inc,apply,mine:last[key]==null||mrN(last[key])!==mrN(cur)});};
+  const f=(path,label,v)=>item(path,label,getP(path),v,()=>setP(path,mrT(v)));
+  f('basics.name','Business name',b.name);f('basics.owner','Owner',b.by);
+  const hasName=any;any=false;
+  f('w2.demo','Who is your customer?',m.demo);f('w2.needs','What do they need?',m.needs);f('w2.alt','Where do they go today?',m.alt);f('w2.interviews','What you learned from customers',m.interviews);
+  f('w2.size','How many customers you can reach',m.size);f('w2.tam','Your market size, step by step',m.tam);f('w2.trends','Trends in your market',m.trends);
+  f('w1.vpDiff','How you are different (value proposition)',(d.comp||{}).diff);f('w2.swot.o','SWOT: opportunities',sw.o);f('w2.swot.t','SWOT: threats',sw.t);
+  const list=(path,what,rows,cols,mk)=>{(Array.isArray(rows)?rows:[]).forEach(x=>{const nm=mrT(x&&x.name);if(!nm)return;any=true;const key=path+':'+nm.toLowerCase(),find=()=>(getP(path)||[]).find(y=>mrN(y.name).toLowerCase()===mrN(nm).toLowerCase()),cur=find();
+      if(!cur){seen[key]='';if(last[key]!=null)return;add.push({label:`${what}: ${nm}`,apply:()=>setP(path,(getP(path)||[]).filter(y=>Object.values(y).some(v=>!blank(v))).concat(mk(x)))});return;}
+      seen[key]='';cols.forEach(([c,l])=>item(key+':'+c,`${nm}: ${l}`,cur[c],mk(x)[c],()=>{const y=find();if(y)y[c]=mk(x)[c];}));});};
+  list('w2.competitors','Competitor',m.competitors,[['strengths','strengths'],['weaknesses','weaknesses']],x=>({name:mrT(x.name),strengths:mrT(x.strengths),weaknesses:mrT(x.weaknesses),diff:''}));
+  list('w2.sources','Source',m.sources,[['type','primary or secondary'],['supports','what it supports'],['learned','what it told you']],x=>({name:mrT(x.name),type:SRCTYPES.includes(x.type)?x.type:'',supports:SUPPORTS.includes(x.supports)?x.supports:'',learned:mrT(x.learned)}));
+  return {any,hasName,add,ask,seen};}
+function mrDialog(html,ok,wide){return new Promise(res=>{const bg=document.createElement('div');bg.className='mbg';
+  bg.innerHTML=`<div class="mdl${wide?' mrw':''}" role="dialog" aria-modal="true" aria-labelledby="mrT"><div class="mrb">${html}</div><div class="mbtns"><button type="button" class="btn" data-a="0">${ok?'Cancel':'Close'}</button>${ok?`<button type="button" class="btn pri" data-a="1">${esc(ok)}</button>`:''}</div></div>`;
+  const prev=document.activeElement;document.body.appendChild(bg);const done=v=>{const picks=[...bg.querySelectorAll('.mrq')].map(q=>!!q.querySelector('input[value="new"]:checked'));bg.remove();document.removeEventListener('keydown',key);if(prev&&prev.focus&&prev.isConnected)prev.focus();res(v?picks:null);};
+  const key=e=>{if(e.key==='Escape')done(false);if(e.key==='Tab'){const f=[...bg.querySelectorAll('button,a[href],input:checked')];const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}};
+  document.addEventListener('keydown',key);bg.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)done(b.dataset.a==='1');else if(e.target===bg)done(false);else if(e.target.closest('[data-mrfile]')){done(false);document.getElementById('bFile').click();}
+    else{const all=e.target.closest('[data-mrall]');if(all)bg.querySelectorAll(`.mrq input[value="${all.dataset.mrall}"]`).forEach(x=>{x.checked=true;});}});
+  (bg.querySelector('[data-a="1"]')||bg.querySelector('[data-a="0"]')).focus({preventScroll:true});});}
+async function bringMarket(j){const x=marketDiff(j),link=`<a href="${MARKET_URL}" target="_blank" rel="noopener">MVSBDC Market Research Builder</a>`;
+  if(!x.any){await mrDialog(`<h3 id="mrT">There is no research to bring in yet</h3><p>Answer some questions in the ${link} first, then come back and click <b>Bring in my market research</b>.</p>`);return;}
+  if(!x.add.length&&!x.ask.length){plan.marketIn={...plan.marketIn,...x.seen};save();notify('Nothing new: your plan is up to date with your market research.');return;}
+  const nm=mrT(((j.data||{}).biz||{}).name),few=x.add.slice(0,8);
+  const html=`<h3 id="mrT">Bring in your market research${nm?`: ${esc(nm)}`:''}</h3>
+${x.add.length?`<p><b>${x.add.length} new ${x.add.length===1?'item':'items'} from your research will be added to your plan:</b></p><ul>${few.map(a=>`<li>${esc(a.label)}</li>`).join('')}${x.add.length>few.length?`<li>and ${x.add.length-few.length} more</li>`:''}</ul>`:''}
+${x.ask.length?`<p><b>${x.ask.length} ${x.ask.length===1?'answer is':'answers are'} different in your plan and your research.</b> Choose which to keep.${x.ask.length>1?' <button type="button" class="lk" data-mrall="old">Keep all from my plan</button> or <button type="button" class="lk" data-mrall="new">use all from my research</button>':''}</p>
+${x.ask.map((a,i)=>`<fieldset class="mrq"><legend>${esc(a.label)}</legend>${[['old','In your plan now',a.cur,a.mine],['new','In your research',a.inc,!a.mine]].map(([v,l,t,on])=>`<label><input type="radio" name="mr${i}" value="${v}"${on?' checked':''}><span><b>${l}</b><span class="mrt">${esc(t)}</span></span></label>`).join('')}</fieldset>`).join('')}`:''}`;
+  const picks=await mrDialog(html,x.ask.length?'Save my choices':'Bring it in',true);if(!picks)return;
+  let n=x.add.length;x.add.forEach(a=>a.apply());x.ask.forEach((a,i)=>{if(picks[i]){a.apply();n++;}});plan.marketIn={...plan.marketIn,...x.seen};
+  save();show('w2',true);notify(n?`${n} ${n===1?'answer':'answers'} brought in from your market research. Read through this page, then say how you are different from each competitor.`:'Your plan stayed the same.');}
+function marketFromBrowser(){let d=null;try{d=JSON.parse(localStorage.getItem(MR_KEY)||'null');}catch(e){}
+  if(d&&typeof d==='object'&&marketDiff({data:d}).any){bringMarket({data:d});return;}
+  mrDialog(`<h3 id="mrT">No market research found in this browser</h3><p>This button finds research you did on this computer, in this same browser.</p><ul><li><b>Haven't started?</b> Open the <a href="${MARKET_URL}" target="_blank" rel="noopener">MVSBDC Market Research Builder</a>, answer the questions, then come back and click the button again.</li><li><b>Did it on another computer or browser?</b> Open the research builder there and click <b>Save backup</b>. Send yourself that file, then <button type="button" class="lk" data-mrfile="1">choose the file here</button>.</li></ul>`,'',true);}
+document.addEventListener('click',e=>{const b=e.target.closest('#bMarket,#bMarketFile');if(!b)return;if(b.id==='bMarket')marketFromBrowser();else document.getElementById('bFile').click();});
 function fromCanvas(c){const L=k=>(Array.isArray(c[k])?c[k]:String(c[k]||'').split('\n')).map(s=>String(s==null?'':s).replace(/^[\s•\-*]+/,'').trim()).filter(Boolean);let n=0;
   const put=(path,v)=>{if(blank(v)||!blank(getP(path)))return;setP(path,v);n++;};
   const rows=(path,items,mk)=>{const arr=getP(path)||[];if(!items.length||arr.some(r=>Object.values(r).some(v=>!blank(v))))return;setP(path,items.map(mk));n++;};
@@ -1851,11 +1901,26 @@ function fromStrive(p){const d=defaultPlan(),b=p.business||{},s1=p.s1||{},s2=p.s
   if(Array.isArray(s7.actions)&&s7.actions.length)d.w8.actions=s7.actions.map(r=>({item:S(r.item),who:S(r.owner),date:S(r.date)}));
   Object.assign(d.w8,{problem:S(ex.problem),highlight:S(ex.highlight),ask:S(ex.fundingUse),vision:S(ex.longTermVision)});
   return d;}
-document.getElementById('bEx').addEventListener('click',async()=>{if(!(await askConfirm('Replace your whole plan, including your numbers, with the sample water treatment company?','Load example')))return;loadAll(examplePlan(),window.__pf.exampleData());notify('Example loaded. Click through the sessions to see a finished plan.');});
+/* ---------- the example: a look-only view that never replaces or saves over the person's plan ---------- */
+const EXOK='[data-go],.lk2,a,summary,[data-tab],[data-view],[data-format],[data-theme],#prPrint,#dlPlan,#dlWord,#pfDl';
+function exLock(){if(!exBack)return;[view,pfWrap].forEach(x=>x.querySelectorAll('input:not([type=file]),textarea,select').forEach(e=>{if(e.tagName==='SELECT'||e.type==='checkbox'||e.type==='radio')e.disabled=true;else e.readOnly=true;}));}
+const exObs=new MutationObserver(exLock);
+function exFrame(on){document.body.classList.toggle('exmode',on);document.getElementById('exBar').hidden=!on;
+  if(on)exObs.observe(document.getElementById('main'),{childList:true,subtree:true});else{exObs.disconnect();pfWrap.querySelectorAll('input,textarea,select').forEach(e=>{e.disabled=false;e.readOnly=false;});}}
+function openExample(){if(exBack)return;clearTimeout(saveT);store.plan=plan;
+  const nums=pfData();if(nums&&JSON.stringify(nums)!==JSON.stringify(store.fin||window.__pf.def()))store.fin=nums;
+  const mine=JSON.stringify(store);try{localStorage.setItem(KEY,mine);}catch(e){}
+  document.getElementById('notice').className='notice';exBack=mine;if(store.week==='start')store.week='w1';exFrame(true);loadAll(examplePlan(),window.__pf.exampleData());exLock();window.scrollTo(0,0);document.getElementById('bBack').focus({preventScroll:true});}
+function closeExample(){if(!exBack)return;const b=JSON.parse(exBack);exBack=null;exFrame(false);loadAll(b.plan,b.fin);window.scrollTo(0,0);document.getElementById('bEx').focus({preventScroll:true});notify('You are back in your own plan.');}
+document.addEventListener('click',e=>{if(!exBack||!e.target.closest)return;const b=e.target.closest('button,label,a');if(!b||!b.closest('#view,#pfWrap')||b.closest(EXOK))return;
+  e.preventDefault();e.stopImmediatePropagation();if(b.tagName==='BUTTON')notify('This is the example, so it can’t be changed. Click Back to my plan to work on yours.');},true);
+document.getElementById('bEx').addEventListener('click',openExample);document.getElementById('bBack').addEventListener('click',closeExample);
+window.__example={open:openExample,close:closeExample};
 document.getElementById('bClr').addEventListener('click',async()=>{if(!(await askConfirm('Clear your whole plan and your numbers, and start over? Save a backup first if you want to keep them.','Clear everything')))return;loadAll(defaultPlan(),null);show('start');notify('The builder is cleared.');});
 
 window.__plan={buildDocx,show,getPlan:()=>plan,docFile,examplePlan};
 show(WEEKS.some(w=>w.id===store.week)?store.week:'start',true);
+if(location.hash==='#market')show('w2');
 })();
 
 </script>
