@@ -277,7 +277,7 @@ h2 .opt{font-size:15px}
 <main class="main" id="main" tabindex="-1">
   <div class="bar" role="toolbar" aria-label="Builder actions">
     <button class="btn pri" type="button" data-go="s-code">Get my code</button>
-    <button class="btn" type="button" id="exampleBtn">Load example</button>
+    <button class="btn" type="button" id="exampleBtn">See the example</button>
     <button class="btn" type="button" id="clearBtn">Start over</button>
   </div>
   <div id="view">
@@ -426,6 +426,32 @@ h2 .opt{font-size:15px}
 </main>
 </div>
 <script>
+/* ---------- the example: a look-only view that never saves over the person's own work ---------- */
+window.exStore={on:false,getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){if(!this.on)localStorage.setItem(k,v);}};
+window.exMode=function(c){
+  var st=document.createElement('style');st.textContent='.exbar{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--sky,#E6EEF6);color:var(--ink,#1C2430);border:2px solid #0E3F75;border-radius:8px;padding:9px 14px}.exbar[hidden]{display:none}.exbar .exno[hidden]{display:none}.exbar p{margin:0;font-size:15px}.exbar .exno:not([hidden]){display:block;font-weight:600}.exbar.extop{position:sticky;top:0;z-index:50;border-radius:0;border-width:0 0 3px;background:#fff;color:#14213a;padding:12px 24px}.exbar.extop button{background:#0E3F75;color:#fff;border:0;min-height:46px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}'+
+    '.exmode .add,.exmode button.x,.exmode .saved,'+c.hide.split(',').map(function(s){return '.exmode '+s;}).join(',')+'{display:none!important}.exmode main :is(input,textarea,select){cursor:default;opacity:1}@media print{.exbar{display:none!important}}';
+  document.head.appendChild(st);
+  var main=document.querySelector('main'),bar=document.createElement('div');bar.className='exbar'+(c.top?' extop':'');bar.hidden=true;bar.setAttribute('role','status');
+  bar.innerHTML='<p><b>You are looking at the example.</b> '+(c.about?c.about+' ':'')+'Your own '+c.noun+' saved and '+(c.many?'haven’t':'hasn’t')+' changed.<span class="exno" hidden>The example can’t be changed. Click '+c.back+' to work on yours.</span></p><button class="btn pri" type="button">'+c.back+'</button>';
+  if(c.top)document.body.insertBefore(bar,document.body.firstChild);else{var b0=document.querySelector('.bar');b0.insertBefore(bar,document.getElementById('notice'));}
+  var no=bar.querySelector('.exno'),btn=bar.querySelector('button'),mine=null,t;
+  function lock(){if(!exStore.on)return;main.querySelectorAll('input:not([type=file]),textarea,select').forEach(function(e){
+    if(e.tagName==='SELECT'||e.type==='checkbox'||e.type==='radio'){if(!e.disabled){e.disabled=true;e.dataset.exl='1';}}else if(!e.readOnly){e.readOnly=true;e.dataset.exl='1';}});}
+  var ob=new MutationObserver(lock);
+  function frame(on){document.body.classList.toggle('exmode',on);bar.hidden=!on;no.hidden=true;var n=document.getElementById('notice');if(n)n.className='notice';
+    if(on)ob.observe(main,{childList:true,subtree:true});else{ob.disconnect();main.querySelectorAll('[data-exl]').forEach(function(e){e.disabled=false;e.readOnly=false;delete e.dataset.exl;});}}
+  function top(){if(c.top||main.getBoundingClientRect().left>100)window.scrollTo({top:0,left:0,behavior:'instant'});else main.scrollIntoView({block:'start',behavior:'instant'});}
+  function open(){if(exStore.on)return;c.write();mine=JSON.stringify(c.get());exStore.on=true;frame(true);c.example();lock();top();btn.focus({preventScroll:true});}
+  function close(){if(!exStore.on)return;frame(false);exStore.on=false;c.set(JSON.parse(mine));mine=null;c.write();top();var o=document.querySelector(c.open);if(o)o.focus({preventScroll:true});if(c.say)c.say('You are back in your own work.');}
+  document.addEventListener('click',function(e){if(!e.target.closest)return;
+    if(e.target.closest('.exbar button')){e.stopImmediatePropagation();close();return;}
+    if(e.target.closest(c.open)){e.preventDefault();e.stopImmediatePropagation();open();return;}
+    if(!exStore.on)return;var b=e.target.closest('button');if(!b||!main.contains(b)||b.closest('.bar')||b.closest('[data-go]'+(c.ok?','+c.ok:'')))return;
+    e.preventDefault();e.stopImmediatePropagation();no.hidden=false;clearTimeout(t);t=setTimeout(function(){no.hidden=true;},6000);},true);
+};
+</script>
+<script>
 
 (function () {
   var TYPES = [
@@ -524,10 +550,10 @@ h2 .opt{font-size:15px}
   }
   var state = load();
   function load() {
-    try { var v = JSON.parse(localStorage.getItem(KEY)); if (v && v.biz) return Object.assign(blank(), v); } catch (e) {}
+    try { var v = JSON.parse(exStore.getItem(KEY)); if (v && v.biz) return Object.assign(blank(), v); } catch (e) {}
     return blank();
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save() { try { exStore.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function uid() { return Math.random().toString(36).slice(2, 9); }
 
@@ -849,11 +875,6 @@ h2 .opt{font-size:15px}
       bg.addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b && e.target !== bg) return; bg.remove(); res(!!(b && b.dataset.a === '1')); });
     });
   }
-  function exampleClick() {
-    confirmBox('Load the example? It replaces what you have entered.', 'Load example').then(function (ok) { if (ok) { loadExample(); go('s-business'); } });
-  }
-  document.getElementById('exampleBtn').addEventListener('click', exampleClick);
-  document.getElementById('exStart').addEventListener('click', exampleClick);
   document.getElementById('clearBtn').addEventListener('click', function () {
     confirmBox('Start over? This clears everything you have entered.', 'Start over').then(function (ok) { if (!ok) return; state = blank(); fillBusiness(); renderLists(); update(); go('s-business'); });
   });
@@ -863,7 +884,7 @@ h2 .opt{font-size:15px}
     ['s-people', 'Step 3', 'People'], ['s-faqs', 'Step 4', 'Questions and answers'], ['s-events', 'Step 5', 'Events'], ['s-code', 'Finish', 'Get your code']];
   var STEPKEY = 'mvsbdc-schema-step';
   var cur = 's-start';
-  try { var c0 = localStorage.getItem(STEPKEY); if (c0 && STEPS.some(function (x) { return x[0] === c0; })) cur = c0; } catch (e) {}
+  try { var c0 = exStore.getItem(STEPKEY); if (c0 && STEPS.some(function (x) { return x[0] === c0; })) cur = c0; } catch (e) {}
   function stepDone(id) {
     var b = state.biz;
     if (id === 's-business') return !!(b.name && b.url && b.phone && (b.city || b.hideStreet));
@@ -882,7 +903,7 @@ h2 .opt{font-size:15px}
     if (el._h !== h) { el.innerHTML = h; el._h = h; }
   }
   function go(id, focus) {
-    cur = id; try { localStorage.setItem(STEPKEY, id); } catch (e) {}
+    cur = id; try { exStore.setItem(STEPKEY, id); } catch (e) {}
     document.querySelectorAll('section[data-step]').forEach(function (s) { s.hidden = s.dataset.step !== id; });
     var i = STEPS.findIndex(function (s) { return s[0] === id; }), p = STEPS[i - 1], n = STEPS[i + 1];
     document.getElementById('navf').innerHTML = (p ? '<button class="btn" type="button" data-go="' + p[0] + '">← ' + p[2] + '</button>' : '<span></span>') +
@@ -896,6 +917,7 @@ h2 .opt{font-size:15px}
   document.addEventListener('click', function (e) { if (e.target.closest('#view button')) setTimeout(renderRail, 0); });
 
   fillBusiness(); renderLists(); update(); go(cur);
+exMode({open:'#exampleBtn,#exStart',hide:'#exampleBtn,#clearBtn',ok:'[data-copy]',back:'Back to my business',noun:'answers are',many:1,get:function(){return state;},set:function(x){state=x;fillBusiness();renderLists();update();go(cur);},write:function(){save();try{exStore.setItem(STEPKEY,cur);}catch(e){}},example:function(){loadExample();go(cur==='s-start'?'s-business':cur);}});
 })();
 
 </script>

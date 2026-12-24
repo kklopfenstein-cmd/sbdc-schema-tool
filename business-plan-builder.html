@@ -1910,8 +1910,8 @@ function exFrame(on){document.body.classList.toggle('exmode',on);document.getEle
 function openExample(){if(exBack)return;clearTimeout(saveT);store.plan=plan;
   const nums=pfData();if(nums&&JSON.stringify(nums)!==JSON.stringify(store.fin||window.__pf.def()))store.fin=nums;
   const mine=JSON.stringify(store);try{localStorage.setItem(KEY,mine);}catch(e){}
-  document.getElementById('notice').className='notice';exBack=mine;if(store.week==='start')store.week='w1';exFrame(true);loadAll(examplePlan(),window.__pf.exampleData());exLock();window.scrollTo(0,0);document.getElementById('bBack').focus({preventScroll:true});}
-function closeExample(){if(!exBack)return;const b=JSON.parse(exBack);exBack=null;exFrame(false);loadAll(b.plan,b.fin);window.scrollTo(0,0);document.getElementById('bEx').focus({preventScroll:true});notify('You are back in your own plan.');}
+  document.getElementById('notice').className='notice';exBack=mine;if(store.week==='start')store.week='w1';exFrame(true);loadAll(examplePlan(),window.__pf.exampleData());exLock();document.getElementById('main').scrollIntoView({block:'start'});document.getElementById('bBack').focus({preventScroll:true});}
+function closeExample(){if(!exBack)return;const b=JSON.parse(exBack);exBack=null;exFrame(false);loadAll(b.plan,b.fin);document.getElementById('main').scrollIntoView({block:'start'});document.getElementById('bEx').focus({preventScroll:true});notify('You are back in your own plan.');}
 document.addEventListener('click',e=>{if(!exBack||!e.target.closest)return;const b=e.target.closest('button,label,a');if(!b||!b.closest('#view,#pfWrap')||b.closest(EXOK))return;
   e.preventDefault();e.stopImmediatePropagation();if(b.tagName==='BUTTON')notify('This is the example, so it can’t be changed. Click Back to my plan to work on yours.');},true);
 document.getElementById('bEx').addEventListener('click',openExample);document.getElementById('bBack').addEventListener('click',closeExample);

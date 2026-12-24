@@ -229,7 +229,7 @@ fieldset.rq{border:1px solid var(--border);border-radius:8px;padding:8px 12px;ma
     <button class="btn pri" type="button" data-go="s7">See results</button>
     <button class="btn" id="bSave" type="button">Save backup</button>
     <button class="btn" id="bOpen" type="button">Open backup</button>
-    <button class="btn" id="bEx" type="button">Load example</button>
+    <button class="btn" id="bEx" type="button">See the example</button>
     <button class="btn" id="bClr" type="button">Start over</button>
     <span class="saved" id="saved" role="status">Saved</span>
     <div class="notice" id="notice" role="status" aria-live="polite"></div>
@@ -244,6 +244,32 @@ fieldset.rq{border:1px solid var(--border);border-radius:8px;padding:8px 12px;ma
   </footer>
 </main>
 </div>
+<script>
+/* ---------- the example: a look-only view that never saves over the person's own work ---------- */
+window.exStore={on:false,getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){if(!this.on)localStorage.setItem(k,v);}};
+window.exMode=function(c){
+  var st=document.createElement('style');st.textContent='.exbar{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--sky,#E6EEF6);color:var(--ink,#1C2430);border:2px solid #0E3F75;border-radius:8px;padding:9px 14px}.exbar[hidden]{display:none}.exbar .exno[hidden]{display:none}.exbar p{margin:0;font-size:15px}.exbar .exno:not([hidden]){display:block;font-weight:600}.exbar.extop{position:sticky;top:0;z-index:50;border-radius:0;border-width:0 0 3px;background:#fff;color:#14213a;padding:12px 24px}.exbar.extop button{background:#0E3F75;color:#fff;border:0;min-height:46px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}'+
+    '.exmode .add,.exmode button.x,.exmode .saved,'+c.hide.split(',').map(function(s){return '.exmode '+s;}).join(',')+'{display:none!important}.exmode main :is(input,textarea,select){cursor:default;opacity:1}@media print{.exbar{display:none!important}}';
+  document.head.appendChild(st);
+  var main=document.querySelector('main'),bar=document.createElement('div');bar.className='exbar'+(c.top?' extop':'');bar.hidden=true;bar.setAttribute('role','status');
+  bar.innerHTML='<p><b>You are looking at the example.</b> '+(c.about?c.about+' ':'')+'Your own '+c.noun+' saved and '+(c.many?'haven’t':'hasn’t')+' changed.<span class="exno" hidden>The example can’t be changed. Click '+c.back+' to work on yours.</span></p><button class="btn pri" type="button">'+c.back+'</button>';
+  if(c.top)document.body.insertBefore(bar,document.body.firstChild);else{var b0=document.querySelector('.bar');b0.insertBefore(bar,document.getElementById('notice'));}
+  var no=bar.querySelector('.exno'),btn=bar.querySelector('button'),mine=null,t;
+  function lock(){if(!exStore.on)return;main.querySelectorAll('input:not([type=file]),textarea,select').forEach(function(e){
+    if(e.tagName==='SELECT'||e.type==='checkbox'||e.type==='radio'){if(!e.disabled){e.disabled=true;e.dataset.exl='1';}}else if(!e.readOnly){e.readOnly=true;e.dataset.exl='1';}});}
+  var ob=new MutationObserver(lock);
+  function frame(on){document.body.classList.toggle('exmode',on);bar.hidden=!on;no.hidden=true;var n=document.getElementById('notice');if(n)n.className='notice';
+    if(on)ob.observe(main,{childList:true,subtree:true});else{ob.disconnect();main.querySelectorAll('[data-exl]').forEach(function(e){e.disabled=false;e.readOnly=false;delete e.dataset.exl;});}}
+  function top(){if(c.top||main.getBoundingClientRect().left>100)window.scrollTo({top:0,left:0,behavior:'instant'});else main.scrollIntoView({block:'start',behavior:'instant'});}
+  function open(){if(exStore.on)return;c.write();mine=JSON.stringify(c.get());exStore.on=true;frame(true);c.example();lock();top();btn.focus({preventScroll:true});}
+  function close(){if(!exStore.on)return;frame(false);exStore.on=false;c.set(JSON.parse(mine));mine=null;c.write();top();var o=document.querySelector(c.open);if(o)o.focus({preventScroll:true});if(c.say)c.say('You are back in your own work.');}
+  document.addEventListener('click',function(e){if(!e.target.closest)return;
+    if(e.target.closest('.exbar button')){e.stopImmediatePropagation();close();return;}
+    if(e.target.closest(c.open)){e.preventDefault();e.stopImmediatePropagation();open();return;}
+    if(!exStore.on)return;var b=e.target.closest('button');if(!b||!main.contains(b)||b.closest('.bar')||b.closest('[data-go]'+(c.ok?','+c.ok:'')))return;
+    e.preventDefault();e.stopImmediatePropagation();no.hidden=false;clearTimeout(t);t=setTimeout(function(){no.hidden=true;},6000);},true);
+};
+</script>
 <script>
 (function(){
 'use strict';
@@ -326,10 +352,10 @@ const qsUsed=()=>data.qs.filter(q=>!blank(q.text));
 const pct=(n,d)=>d?Math.round(n/d*100):0;
 
 let data=defaultData();
-try{const raw=localStorage.getItem(KEY);if(raw)data=deepMerge(defaultData(),JSON.parse(raw));}catch(e){}
-let cur='start';try{cur=JSON.parse(localStorage.getItem(KEY+'-step')||'"start"');}catch(e){}
+try{const raw=exStore.getItem(KEY);if(raw)data=deepMerge(defaultData(),JSON.parse(raw));}catch(e){}
+let cur='start';try{cur=JSON.parse(exStore.getItem(KEY+'-step')||'"start"');}catch(e){}
 let saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(data));localStorage.setItem(KEY+'-step',JSON.stringify(cur));const s=document.getElementById('saved');s.classList.add('show');setTimeout(()=>s.classList.remove('show'),1200);}
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{exStore.setItem(KEY,JSON.stringify(data));exStore.setItem(KEY+'-step',JSON.stringify(cur));const s=document.getElementById('saved');s.classList.add('show');setTimeout(()=>s.classList.remove('show'),1200);}
   catch(e){notify('This browser could not save your work. Use Save backup to keep a copy.',true);}renderRail();},400);}
 const nextId=p=>{data.seq=(data.seq||1)+1;return p+data.seq;};
 
@@ -371,7 +397,7 @@ ${sub('Seven steps')}
 <li><b>Results.</b> See charts for each question, decide whether each hypothesis held up, and copy a summary into your business plan.</li></ol>
 ${sub('Three rules for honest answers')}
 <ul class="steps"><li><b>Ask about the past, not the future.</b> "When did you last…" gets facts. "Would you buy…" gets polite guesses.</li><li><b>Don't pitch.</b> Ask about their life and their problem before you mention your idea. Once people know it's your idea, they tend to tell you it's great.</li><li><b>Keep it short.</b> 8 to 12 questions, about 5 minutes. Every question should help you prove or disprove a hypothesis.</li></ul>
-${call('Your work saves automatically, but only in this browser on this computer. Click <b>Save backup</b> to keep a copy, move to another computer, or open your results in the MVSBDC Business Plan Builder (Week 2). Click <b>Load example</b> to see a finished survey with sample answers.')}
+${call('Your work saves automatically, but only in this browser on this computer. Click <b>Save backup</b> to keep a copy, move to another computer, or open your results in the MVSBDC Business Plan Builder (Week 2). Click <b>See the example</b> to look at a finished survey with sample answers. Your own survey stays saved while you look.')}
 ${navFoot('start')}`;
 
 V.s1=()=>`${head('s1','Decide what you need to find out. A survey without clear goals collects answers you can’t use.')}
@@ -747,11 +773,11 @@ document.getElementById('bFile').addEventListener('change',e=>{const file=e.targ
       if(!data.goal.hyps.some(h=>!blank(h.h))){const hs=[];L('cs').slice(0,1).forEach(s=>L('vp').slice(0,1).forEach(v=>hs.push({h:`${s} need: ${v}`,measure:'',result:'',notes:''})));L('rs').slice(0,1).forEach(r=>hs.push({h:`Customers will pay for ${r.charAt(0).toLowerCase()+r.slice(1)}`,measure:'',result:'',notes:''}));if(hs.length){data.goal.hyps=hs;n++;}}
       save();show(cur,true);notify(n?'Your canvas filled in your business, customer and starting hypotheses. Reword the hypotheses in Step 1 so each one can be tested.':'Nothing to fill in: those parts already have answers.');}
     else notify("Couldn't read that file. Choose a backup saved from this builder.",true);};rd.readAsText(file);});
-document.getElementById('bEx').addEventListener('click',async()=>{const empty=JSON.stringify(data)===JSON.stringify(defaultData());if(!empty&&!(await askConfirm('Replace your survey and responses with the example?','Load example')))return;data=exampleData();save();show('s7');notify('Example loaded with 14 sample answers. Click through the steps to see how it was built.');});
 document.getElementById('bClr').addEventListener('click',async()=>{if(!(await askConfirm('Clear your whole survey, including responses, and start over? Save a backup first if you want to keep it.','Clear everything')))return;data=defaultData();save();show('start');notify('The builder is cleared.');});
 window.__sv={getData:()=>data,gsScript,summaryText,docFile,importCSV:t=>{const r=importCSV(t);if(!r.err){data.resp=data.resp.filter(x=>x.src!=='csv').concat(r.out);save();rerender();}return r;},show};
 {const st=document.createElement('style');st.textContent=SV_CSS;document.head.appendChild(st);}
 show(STEPS.some(s=>s.id===cur)?cur:'start',true);
+exMode({open:'#bEx',hide:'#bSave,#bOpen,#bEx,#bClr',ok:'#copyGs,#dlGs,#dlPrint,#dlGuide,#copyTxt,#copySum,#dlRep',back:'Back to my survey',noun:'survey is',say:notify,get:()=>data,set:d=>{data=d;show(cur,true);},write:()=>{try{exStore.setItem(KEY,JSON.stringify(data));exStore.setItem(KEY+'-step',JSON.stringify(cur));}catch(e){}},example:()=>{data=exampleData();show(cur==='start'?'s7':cur,true);}});
 })();
 
 </script>

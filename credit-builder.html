@@ -279,7 +279,7 @@ details.help p{font-size:15px;margin:10px 0 8px}
     <button class="btn" id="pdf" type="button">Download PDF</button>
     <button class="btn" id="exp" type="button">Save backup</button>
     <button class="btn" id="imp" type="button">Open backup</button>
-    <button class="btn" id="sload" type="button">Load example</button>
+    <button class="btn" id="sload" type="button">See the example</button>
     <button class="btn" id="wipe" type="button">Start over</button>
     <span class="saved" id="saved" role="status">Saved</span>
     <div class="notice" id="notice" role="status" aria-live="polite"></div>
@@ -296,7 +296,7 @@ details.help p{font-size:15px;margin:10px 0 8px}
     <li>A recent credit score. Many banks and card apps show one free.</li>
     <li>Your latest credit card statements, for balances and limits.</li></ul>
     <h3>Fill it in</h3>
-    <ol><li>Answer the <b>Personal check-up</b> and <b>Business check-up</b>. “Not sure” is a fine answer. Not sure what a finished one looks like? Click <b>Load example</b>, then <b>Start over</b> when you’re ready.</li>
+    <ol><li>Answer the <b>Personal check-up</b> and <b>Business check-up</b>. “Not sure” is a fine answer. Not sure what a finished one looks like? Click <b>See the example</b>. Your own answers stay saved while you look.</li>
     <li>Read your action plans. Click <b>Add all to My progress</b> to turn a plan into a checklist.</li>
     <li>Enter your cards in the <b>Utilization calculator</b> to see how much to pay down.</li></ol>
     <h3>Track and share</h3>
@@ -432,13 +432,39 @@ details.help p{font-size:15px;margin:10px 0 8px}
 <div class="mbg" id="mbg" hidden><div class="mdl" role="dialog" aria-modal="true" aria-labelledby="mtxt"><p id="mtxt"></p><div class="mbtns"><button class="btn" id="mno" type="button">Cancel</button><button class="btn pri" id="myes" type="button">Yes</button></div></div></div>
 
 <script>
+/* ---------- the example: a look-only view that never saves over the person's own work ---------- */
+window.exStore={on:false,getItem:function(k){return localStorage.getItem(k);},setItem:function(k,v){if(!this.on)localStorage.setItem(k,v);}};
+window.exMode=function(c){
+  var st=document.createElement('style');st.textContent='.exbar{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--sky,#E6EEF6);color:var(--ink,#1C2430);border:2px solid #0E3F75;border-radius:8px;padding:9px 14px}.exbar[hidden]{display:none}.exbar .exno[hidden]{display:none}.exbar p{margin:0;font-size:15px}.exbar .exno:not([hidden]){display:block;font-weight:600}.exbar.extop{position:sticky;top:0;z-index:50;border-radius:0;border-width:0 0 3px;background:#fff;color:#14213a;padding:12px 24px}.exbar.extop button{background:#0E3F75;color:#fff;border:0;min-height:46px;padding:0 20px;font:inherit;font-weight:700;cursor:pointer}'+
+    '.exmode .add,.exmode button.x,.exmode .saved,'+c.hide.split(',').map(function(s){return '.exmode '+s;}).join(',')+'{display:none!important}.exmode main :is(input,textarea,select){cursor:default;opacity:1}@media print{.exbar{display:none!important}}';
+  document.head.appendChild(st);
+  var main=document.querySelector('main'),bar=document.createElement('div');bar.className='exbar'+(c.top?' extop':'');bar.hidden=true;bar.setAttribute('role','status');
+  bar.innerHTML='<p><b>You are looking at the example.</b> '+(c.about?c.about+' ':'')+'Your own '+c.noun+' saved and '+(c.many?'haven’t':'hasn’t')+' changed.<span class="exno" hidden>The example can’t be changed. Click '+c.back+' to work on yours.</span></p><button class="btn pri" type="button">'+c.back+'</button>';
+  if(c.top)document.body.insertBefore(bar,document.body.firstChild);else{var b0=document.querySelector('.bar');b0.insertBefore(bar,document.getElementById('notice'));}
+  var no=bar.querySelector('.exno'),btn=bar.querySelector('button'),mine=null,t;
+  function lock(){if(!exStore.on)return;main.querySelectorAll('input:not([type=file]),textarea,select').forEach(function(e){
+    if(e.tagName==='SELECT'||e.type==='checkbox'||e.type==='radio'){if(!e.disabled){e.disabled=true;e.dataset.exl='1';}}else if(!e.readOnly){e.readOnly=true;e.dataset.exl='1';}});}
+  var ob=new MutationObserver(lock);
+  function frame(on){document.body.classList.toggle('exmode',on);bar.hidden=!on;no.hidden=true;var n=document.getElementById('notice');if(n)n.className='notice';
+    if(on)ob.observe(main,{childList:true,subtree:true});else{ob.disconnect();main.querySelectorAll('[data-exl]').forEach(function(e){e.disabled=false;e.readOnly=false;delete e.dataset.exl;});}}
+  function top(){if(c.top||main.getBoundingClientRect().left>100)window.scrollTo({top:0,left:0,behavior:'instant'});else main.scrollIntoView({block:'start',behavior:'instant'});}
+  function open(){if(exStore.on)return;c.write();mine=JSON.stringify(c.get());exStore.on=true;frame(true);c.example();lock();top();btn.focus({preventScroll:true});}
+  function close(){if(!exStore.on)return;frame(false);exStore.on=false;c.set(JSON.parse(mine));mine=null;c.write();top();var o=document.querySelector(c.open);if(o)o.focus({preventScroll:true});if(c.say)c.say('You are back in your own work.');}
+  document.addEventListener('click',function(e){if(!e.target.closest)return;
+    if(e.target.closest('.exbar button')){e.stopImmediatePropagation();close();return;}
+    if(e.target.closest(c.open)){e.preventDefault();e.stopImmediatePropagation();open();return;}
+    if(!exStore.on)return;var b=e.target.closest('button');if(!b||!main.contains(b)||b.closest('.bar')||b.closest('[data-go]'+(c.ok?','+c.ok:'')))return;
+    e.preventDefault();e.stopImmediatePropagation();no.hidden=false;clearTimeout(t);t=setTimeout(function(){no.hidden=true;},6000);},true);
+};
+</script>
+<script>
 (function(){
 "use strict";
 const KEY="mvsbdc-credit-v1";
 let S={p:{},b:{},cards:[],tasks:[],scores:[]};
-try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);S=Object.assign(S,d)}}catch(e){}
+try{const raw=exStore.getItem(KEY);if(raw){const d=JSON.parse(raw);S=Object.assign(S,d)}}catch(e){}
 let savedT;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}const s=$("#saved");if(s){s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),1200)}}
+function save(){try{exStore.setItem(KEY,JSON.stringify(S))}catch(e){}const s=$("#saved");if(s){s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),1200)}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 let noteT;
@@ -742,8 +768,7 @@ function refreshAll(){renderForm($("#pform"),PQ,S.p,$("#pprog"));renderForm($("#
   if(Object.keys(S.p).length>=6)buildPlan(PR,S.p,"P",$("#pplan"),true);else $("#pplan").innerHTML=emptyPlan("personal");
   if(Object.keys(S.b).length>=6)buildPlan(BR,S.b,"B",$("#bplan"),true);else $("#bplan").innerHTML=emptyPlan("business");
   renderUtilRows();renderTrack();$("#sbanner").hidden=!S.sample}
-$("#sload").onclick=async()=>{
-  if((S.tasks.length||S.scores.length||Object.keys(S.p).length)&&!S.sample){if(!await ask("Load the example? This replaces the answers you’ve entered. Save a backup first if you want to keep them."))return}
+function exampleS(){
   const p={score:"580",reports:"some",errors:"yes",late:"few",coll:"med",util:"u50",accts:"3",age:"2to7",inq:"23",plan:"12m",major:"no",freeze:"no"};
   const b={entity:"llc",ein:"yes",bank:"yes",listing:"partly",duns:"no",vendors:"12",pay:"ontime",card:"dk",checked:"none",tib:"lt2",pscore:"fair"};
   const tasks=[];let id=1;
@@ -752,7 +777,7 @@ $("#sload").onclick=async()=>{
   const sc=[["2026-06-05",618],["2026-07-05",622],["2026-08-05",631],["2026-09-05",629],["2026-10-05",644],["2026-11-05",652]].map(([d,v],i)=>({id:100+i,d,v,ty:"FICO 8 (personal)"}));
   sc.push({id:200,d:"2026-10-20",v:72,ty:"D&B PAYDEX (business)"},{id:201,d:"2026-11-20",v:78,ty:"D&B PAYDEX (business)"});
   S={sample:true,p,b,cards:[{n:"Capital One Quicksilver",b:"2850",l:"3500"},{n:"Credit union Visa",b:"1900",l:"5000"},{n:"Home Depot card",b:"1150",l:"2000"}],tasks,scores:sc};
-  save();refreshAll();window.scrollTo({top:0});toast("Example loaded. Scroll through each section.");
+  refreshAll();
 };
 $("#wipe").onclick=async()=>{
   if(!await ask("Start over? This erases everything in this builder on this browser. Save a backup first if you want to keep it."))return;
@@ -762,6 +787,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mbg").hidden)$
 
 /* ---------- init ---------- */
 refreshAll();
+exMode({open:'#sload',hide:'#exp,#imp,#sload,#wipe,#sbanner',about:'Sam Rivera and Ridgeline Mobile Detailing LLC are made up.',back:'Back to my credit plan',noun:'answers are',many:1,say:toast,get:()=>S,set:x=>{S=x;refreshAll();},write:()=>{try{exStore.setItem(KEY,JSON.stringify(S));}catch(e){}},example:exampleS});
 })();
 
 </script>
