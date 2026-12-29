@@ -49,9 +49,9 @@ header p{margin:6px 0 0;font-size:16px}
 
 <style>
 .kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
-.kinds button{min-height:58px;font-size:18px;padding:0 6px}
+.kinds button{min-height:62px;font-size:17px;line-height:1.15;padding:0 4px}
 .kinds button[aria-pressed=true]{background:var(--navy);color:#fff}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}.g .w{grid-column:1/-1}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-items:end}.g .w{grid-column:1/-1}
 label{display:block;font-weight:700;font-size:16px;margin-bottom:3px}
 input:not([type=checkbox]):not([type=file]):not([type=color]),select{width:100%;min-height:50px;border:1px solid #8292A5;background:#fff;padding:0 11px;font-size:17px;-webkit-appearance:none;appearance:none}
 select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230E3F75' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
@@ -64,7 +64,7 @@ small{display:block;color:var(--mute);font-size:15px;line-height:1.35;margin-top
 .miles{background:var(--soft);border-left:4px solid var(--navy);padding:9px 12px;font-weight:700}
 </style>
 <section id="v-add">
-<div class="kinds" role="group" aria-label="What are you adding?"><button type="button" data-kind="mile">Miles</button><button type="button" data-kind="exp">Expense</button><button type="button" data-kind="inc">Income</button></div>
+<div class="kinds" role="group" aria-label="What are you adding?"><button type="button" data-kind="mile">Miles and deliveries</button><button type="button" data-kind="exp">Expense</button><button type="button" data-kind="inc">Income</button></div>
 <form class="card" id="form" autocomplete="off" novalidate></form>
 <section class="card"><h3>This week so far</h3><div id="wk"></div></section>
 <p id="intro" class="mute">New here? <button type="button" class="lnk" data-act="exon">See the example</button></p>
@@ -77,7 +77,7 @@ small{display:block;color:var(--mute);font-size:15px;line-height:1.35;margin-top
 .row .inc{color:var(--navy)}
 </style>
 <section id="v-list" hidden>
-<div class="two"><div><label for="lk">Show</label><select id="lk"><option value="">Everything</option><option value="mile">Miles</option><option value="exp">Expenses</option><option value="inc">Income</option></select></div><div><label for="lm">Month</label><select id="lm"></select></div></div>
+<div class="two"><div><label for="lk">Show</label><select id="lk"><option value="">Everything</option><option value="mile">Miles and deliveries</option><option value="exp">Expenses</option><option value="inc">Income</option></select></div><div><label for="lm">Month</label><select id="lm"></select></div></div>
 <section class="card"><h2>Your entries</h2><p class="mute">Tap one to change or delete it.</p><div id="list"></div></section>
 </section>
 
@@ -226,13 +226,13 @@ const lastOdo=()=>{let r=null;S().items.forEach(e=>{if(e.k==='mile'&&e.b!=null&&
 const fi=(id,l,v,o={})=>`<div class="${o.c||''}"><label for="${id}">${l}</label><input id="${id}" type="${o.t||'text'}" ${o.n?'inputmode="decimal"':''} ${o.p?`placeholder="${o.p}"`:''} ${o.l?`list="${o.l}"`:''} value="${esc(v??'')}">${o.s?`<small>${o.s}</small>`:''}</div>`;
 const sel=(id,l,opts,v,c='')=>`<div class="${c}"><label for="${id}">${l}</label><select id="${id}">${opts.map(o=>`<option value="${esc(o[0])}"${o[0]===(v??'')?' selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
 const chips=()=>{const c=custs().slice(0,4);return c.length?`<div class="chips w">${c.map(x=>`<button type="button" data-who="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''};
-function form(){const e=edit?S().items.find(x=>x.id===edit):null,k=e?e.k:kind,v=e||{date:today()};let h=`<h2>${e?'Change this entry':k==='mile'?'Log your miles':k==='exp'?'Add an expense':'Add income'}</h2><div class="g">`;
+function form(){const e=edit?S().items.find(x=>x.id===edit):null,k=e?e.k:kind,v=e||{date:today()};let h=`<h2>${e?'Change this entry':k==='mile'?'Log your miles and deliveries':k==='exp'?'Add an expense':'Add income'}</h2><div class="g">`;
   if(k==='mile'){h+=fi('f-date','Date',v.date,{t:'date',c:'w'})+fi('f-a','Odometer start',v.a??(e?'':lastOdo()),{n:1})+fi('f-b','Odometer end',v.b,{n:1})+
     fi('f-mi','Or type business miles',v.a==null&&e?v.mi:'',{n:1,c:'w',s:"Use this if you don't have odometer readings, or if part of the drive was personal."})+`<div class="miles w" id="calc" role="status"></div>`+
-    fi('f-del','Deliveries',v.del,{n:1})+fi('f-hrs','Hours worked',v.hrs,{n:1})+`<div class="w">${fi('f-who','Customer or delivery company',v.who)}${chips()}</div>`+fi('f-note','Where you drove and why',v.note,{c:'w',p:'Example: Dayton route'})}
+    fi('f-del','How many deliveries?',v.del,{n:1})+fi('f-hrs','Hours worked',v.hrs,{n:1})+`<small class="w" style="margin-top:-8px">Count the stops you made. If you drove for the business but made no deliveries, such as a trip for supplies, enter 0.</small>`+`<div class="w">${fi('f-who','Customer or delivery company',v.who)}${chips()}</div>`+fi('f-note','Where you drove and why',v.note,{c:'w',p:'Example: Dayton route'})}
   if(k==='exp'){h+=fi('f-amt','Amount',v.amt,{n:1,c:'big w',p:'0.00'})+sel('f-cat','Category',[['','Choose one'],...cats().map(c=>[c[0],c[0]]),...(v.cat&&!cats().some(c=>c[0]===v.cat)?[[v.cat,v.cat]]:[])],v.cat,'w')+fi('f-date','Date paid',v.date,{t:'date'})+fi('f-pct','Business share %',v.pct??100,{n:1})+fi('f-who','Paid to',v.who,{c:'w'})+sel('f-paid','Paid with',[['','Choose one'],...PAID.map(c=>[c,c])],v.paid,'w')+`<label class="chk w"><input type="checkbox" id="f-rec"${v.rec?' checked':''}> I saved the receipt</label>`+fi('f-note','Note (optional)',v.note,{c:'w'})}
   if(k==='inc'){h+=fi('f-amt','Amount received',v.amt,{n:1,c:'big w',p:'0.00'})+`<div class="w">${fi('f-who','Customer or delivery company',v.who)}${chips()}</div>`+fi('f-date','Date received',v.date,{t:'date',c:'w'})+fi('f-note','What it was for',v.note,{c:'w',p:'Example: deliveries for the week'})}
-  h+=`</div><p class="bad" id="f-bad" role="alert" hidden></p><div class="acts"><button type="submit" class="pri">${e?'Save changes':'Save '+NAMES[k].toLowerCase()}</button>${e?'<button type="button" data-act="del">Delete</button><button type="button" data-act="cancel">Cancel</button>':''}</div>`;
+  h+=`</div><p class="bad" id="f-bad" role="alert" hidden></p><div class="acts"><button type="submit" class="pri">${e?'Save changes':k==='mile'?'Save miles and deliveries':'Save '+NAMES[k].toLowerCase()}</button>${e?'<button type="button" data-act="del">Delete</button><button type="button" data-act="cancel">Cancel</button>':''}</div>`;
   $('form').innerHTML=h;document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===k));document.querySelector('.kinds').hidden=!!e;calc()}
 const g=i=>$(i)?.value.trim()??'';
 function miles(){const t=parse(g('f-mi')),a=parse(g('f-a')),b=parse(g('f-b'));if(t!=null)return t;return a!=null&&b!=null?r2(b-a):null}
@@ -249,12 +249,12 @@ function submit(){const k=edit?S().items.find(x=>x.id===edit).k:kind,bad=(t,i)=>
   else{e.amt=parse(g('f-amt'));if(!(e.amt>0))return bad('Enter the amount.','f-amt');e.amt=r2(e.amt);
     if(k==='exp'){e.cat=g('f-cat');if(!e.cat)return bad('Choose a category.','f-cat');e.pct=parse(g('f-pct'))??100;if(!(e.pct>=0&&e.pct<=100))return bad('Business share must be from 0 to 100.','f-pct');e.paid=g('f-paid');e.rec=$('f-rec').checked}}
   const old=mine.items.find(x=>x.id===e.id),before=mine.items.slice();mine.items=old?mine.items.map(x=>x.id===e.id?e:x):[...mine.items,e];touch();const ok=save();
-  const was=edit;edit=null;if(was)go('list');else paint();if(ok)toast(was?'Changes saved.':NAMES[k]+' saved: '+(k==='mile'?num(e.mi,1)+' miles':$$(e.amt)),()=>{mine.items=before;touch();save();paint()})}
+  const was=edit;edit=null;if(was)go('list');else paint();if(ok)toast(was?'Changes saved.':NAMES[k]+' saved: '+(k==='mile'?num(e.mi,1)+' miles'+(e.del!=null?', '+num(e.del)+(e.del===1?' delivery':' deliveries'):''):$$(e.amt)),()=>{mine.items=before;touch();save();paint()})}
 function toast(t,u){clearTimeout(toastT);$('toast').innerHTML=`<span></span>${u?'<button type="button" data-act="undo">Undo</button>':''}`;$('toast').firstChild.textContent=t;$('toast').hidden=false;undo=u;toastT=setTimeout(()=>$('toast').hidden=true,7000)}
 function ask(q,y,f){$('dq').textContent=q;$('dy').textContent=y;$('dy').onclick=()=>{$('dlg').close();f()};$('dn').onclick=()=>$('dlg').close();$('dlg').showModal()}
 
 /* ---------- views ---------- */
-function vAdd(){form();const a=monday(today()),t=tot(a,addD(a,6));$('wk').innerHTML=kv('Income',$$(t.inc))+kv('Expenses',$$(t.exp))+kv('Profit',$$(t.net),'t')+kv('Business miles',num(t.mi,1))+kv('Deliveries',num(t.del));$('intro').hidden=!!ex||mine.items.length>0}
+function vAdd(){form();const a=monday(today()),t=tot(a,addD(a,6));$('wk').innerHTML=kv('Income',$$(t.inc))+kv('Expenses',$$(t.exp))+kv('Profit',$$(t.net),'t')+kv('Business miles',num(t.mi,1))+kv('Number of deliveries',num(t.del));$('intro').hidden=!!ex||mine.items.length>0}
 let shown=100;
 function vList(){const ms=months(),cur=$('lm').value;$('lm').innerHTML='<option value="">All months</option>'+ms.map(m=>`<option value="${m}">${mname(m)}</option>`).join('');$('lm').value=ms.includes(cur)?cur:'';
   const k=$('lk').value,m=$('lm').value,l=S().items.map((e,i)=>[e,i]).filter(([e])=>(!k||e.k===k)&&(!m||e.date.startsWith(m))).sort((a,b)=>a[0].date<b[0].date?1:a[0].date>b[0].date?-1:b[1]-a[1]).map(x=>x[0]);
@@ -263,7 +263,7 @@ function periods(){const t=today(),w=monday(t),ms=months(),ys=[...new Set(ms.map
 function vSum(){const P=periods(),c=$('per').value||today().slice(0,7);$('per').innerHTML=P.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');const p=P.find(x=>x[0]===c)||P[2];$('per').value=p[0];const t=tot(p[2],p[3]),x=Math.max(1,...Object.values(t.cust).map(c=>c.inc));
   $('sum').innerHTML=`<section class="card wall hero"><div>${t.net<0?'Loss':'Profit'}</div><div class="n">${$$(t.net)}</div><p>${$$(t.inc)} income − ${$$(t.exp)} expenses</p></section>
   <div class="tri"><div><b>${per(t.inc,t.del)}</b>income per delivery</div><div><b>${per(t.net,t.hrs)}</b>profit per hour</div><div><b>${per(t.net,t.mi)}</b>profit per mile</div></div>
-  <section class="card"><h3>Your work</h3>${kv('Deliveries',num(t.del))+kv('Hours',num(t.hrs,2))+kv('Business miles',num(t.mi,1))}</section>
+  <section class="card"><h3>Your work</h3>${kv('Number of deliveries',num(t.del))+kv('Hours',num(t.hrs,2))+kv('Business miles',num(t.mi,1))}</section>
   <section class="card"><h3>Expenses</h3>${Object.entries(t.cat).sort((a,b)=>b[1]-a[1]).map(([a,b])=>kv(a,$$(b))).join('')||'<p>No expenses entered.</p>'}${t.exp?kv('Total expenses',$$(t.exp),'t'):''}</section>
   <section class="card"><h3>Income by customer</h3>${Object.entries(t.cust).sort((a,b)=>b[1].inc-a[1].inc).map(([n,c])=>`<div class="cust"><div class="h"><span>${esc(n)}</span><span>${$$(c.inc)}</span></div><i style="width:${c.inc/x*100}%"></i><div class="mute">${per(c.inc,c.del)} per delivery · ${per(c.inc,c.hrs)} per hour · ${per(c.inc,c.mi)} per mile</div></div>`).join('')||'<p>No income entered.</p>'}<p class="mute" style="margin-top:10px">Payments often arrive after the work is done, so a full month or longer gives a fairer picture than one week.</p></section>
   <section class="card"><h3>For taxes</h3>${kv(`Set aside (${num(S().set.tax,1)}% of profit)`,$$(t.aside))+kv('Standard mileage deduction',$$(t.ded))+kv('Vehicle costs it would replace',$$(t.veh))}<p class="mute" style="margin-top:10px">You deduct either the standard mileage amount or your actual vehicle costs, not both. Ask your tax preparer which one you can use.</p></section>`}
