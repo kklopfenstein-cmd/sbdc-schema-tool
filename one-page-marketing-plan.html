@@ -40,6 +40,7 @@ input:disabled,select:disabled{opacity:1;background:var(--soft)}
 .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
 .row{display:grid;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:8px}
 .x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:8px}.x:hover{color:var(--ink)}
+.two .x{grid-column:3;grid-row:1}
 .calc{background:var(--soft);border-radius:8px;padding:12px 16px;margin-top:10px;font-weight:600}
 #checks{list-style:none;padding:0;margin:10px 0 16px}#checks li{padding:3px 0 3px 26px;position:relative}
 #checks li::before{content:'✓';position:absolute;left:3px;font-weight:800;color:var(--ok)}#checks li.n::before{content:'!';left:7px;color:var(--warn)}
@@ -55,7 +56,7 @@ input:disabled,select:disabled{opacity:1;background:var(--soft)}
 .bu{background:#F4F6F9;font-size:13px;padding:0 9px;display:flex;align-items:center;gap:6px}.bu b{color:#1F3A5F;flex:none}
 .mbg{position:fixed;inset:0;background:#0a1423a0;display:grid;place-items:center;z-index:9;padding:16px}.mdl{background:var(--card);border-radius:10px;padding:20px;max-width:420px}.mdl div{display:flex;gap:8px;justify-content:flex-end}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;padding:16px 8px 10px}.rail nav{display:flex;overflow-x:auto}.rail a{flex:none}.rail b{display:none}.bar{position:static}html{scroll-padding-top:12px}}
-@media (max-width:640px){.g{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)!important}h1{font-size:28px}}
+@media (max-width:640px){.g{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)!important}.two .x{grid-column:auto;grid-row:auto}h1{font-size:28px}}
 </style>
 </head>
 <body>
@@ -83,7 +84,7 @@ const COLS=[['AUDIENCE','Who are we reaching?'],['STRATEGIES','What is our appro
 const S=[
 {k:'persona',t:'Target Persona',q:'Who is your ideal customer?',tip:'Describe one person, not everyone. If you try to reach everybody, your message won’t speak to anybody.',f:[['who','Name, age and work','Busy Brenda, 45, works full time'],['where','Where they live or spend time','Lives in a suburb within 10 miles'],['need','What they need or struggle with','Has two dogs; the older one hates car rides'],['want','What they want instead','Grooming done without losing a Saturday']]},
 {k:'journey',t:'Customer Journey',q:'How do they find you, decide, buy, and come back?',tip:'Think about your persona from step 1. What would that person actually do at each point?',f:[['finds','Finds you','Sees the van or a neighbor’s post'],['decides','Decides','Reads reviews, checks prices'],['buys','Buys','Books online in 2 minutes'],['returns','Comes back','Gets a reminder at 6 weeks']]},
-{k:'value',t:'Value Proposition',q:'What problem do you solve, and why choose you?',tip:'Fill in the blanks and the builder writes the statement for you. Focus on the result the customer gets.',f:[['who','For… (customer)','busy dog owners'],['need','who… (need)','can’t spare a weekend for grooming'],['offer','we offer… (product or service)','full-service grooming in your driveway'],['diff','so that… (result they get)','your dog stays calm and you keep your Saturday']]},
+{k:'value',t:'Value Proposition',q:'What problem do you solve, and why choose you?',tip:'Fill in the blanks and the builder writes the statement for you. If you sell to two very different customers, such as households and businesses, add a value proposition for each.',add:'value proposition',max:3,w:'1fr 1fr',r:[['who','For… (customer)','busy dog owners'],['need','who… (need)','can’t spare a weekend for grooming'],['offer','we offer… (product or service)','full-service grooming in your driveway'],['diff','so that… (result they get)','your dog stays calm and you keep your Saturday']]},
 {k:'goals',t:'Marketing Goals',q:'What 2–3 results do you want?',tip:'“Get more customers” is a wish. “Go from 20 to 60 repeat customers by June 30” is a goal, because you can tell whether you reached it.',add:'goal',max:3,w:'2fr 1fr 1fr 1.2fr',r:[['what','What will you count?','Repeat customers'],['from','Number now','20'],['to','Target','60'],['by','By when','June 30']]},
 {k:'strat',t:'Key Strategies',q:'What 2–3 approaches will help you reach your goals?',tip:'A strategy is your overall approach. The specific tasks come in step 8.',add:'strategy',max:4,w:'1fr',r:[['s','Strategy','Turn happy customers into referrals']]},
 {k:'price',t:'Pricing & Positioning',q:'What will you charge? How do you compare with 2 competitors?',tip:'Doing it yourself or doing nothing can be a competitor too.',f:[['price','Your price','$75 small dogs, $95 large dogs'],['pos','How you want to be seen','The mid-priced, convenient choice']],add:'competitor',max:3,w:'1fr 1fr 2fr',r:[['name','Competitor','Shop groomer'],['price','Their price','$60'],['diff','How they differ','You drive and wait']]},
@@ -92,11 +93,11 @@ const S=[
 {k:'meas',t:'Measures of Success',q:'How will you track each goal, and how often?',tip:'Your goals from step 4 appear here, so every goal gets a way to measure it.'},
 {k:'budget',t:'Marketing Budget',q:'What will it cost?',tip:'Include everything: ads, printing, signs, software, and discounts you give away. The builder does the math.',add:'expense',max:8,w:'2fr 1fr 1fr',r:[['item','Expense','Facebook ads'],['amt','Amount ($)','100'],['type','How often','']]}];
 const row=s=>Object.fromEntries(s.r.map(r=>[r[0],r[0]=='type'?'one':'']).concat(s.k=='goals'?[['how',''],['often','']]:[]));
-const blank=()=>{const d={biz:{name:'',by:'',cls:'',date:''},months:'6'};S.forEach(s=>{if(s.f)d[s.k]=Object.fromEntries(s.f.map(f=>[f[0],'']));if(s.r)d[s.k+'R']=[row(s),row(s)]});return d};
+const blank=()=>{const d={biz:{name:'',by:'',cls:'',date:''},months:'6'};S.forEach(s=>{if(s.f)d[s.k]=Object.fromEntries(s.f.map(f=>[f[0],'']));if(s.r)d[s.k+'R']=s.k=='value'?[row(s)]:[row(s),row(s)]});return d};
 const EX={biz:{name:'Driveway Dogs Mobile Grooming (made-up business)',by:'Sample',cls:'',date:'January 2027'},months:'6',
 persona:{who:'Busy Brenda, 45, works full time',where:'Lives in a suburb within 10 miles',need:'Has two dogs; the older one hates car rides',want:'Wants grooming done without losing a Saturday'},
 journey:{finds:'sees the van or a neighbor’s post',decides:'reads reviews, checks prices',buys:'books online in 2 minutes',returns:'gets a reminder at 6 weeks'},
-value:{who:'busy dog owners',need:'can’t spare a weekend for grooming',offer:'full-service grooming in your driveway',diff:'your dog stays calm and you keep your Saturday'},
+valueR:[{who:'busy dog owners',need:'can’t spare a weekend for grooming',offer:'full-service grooming in your driveway',diff:'your dog stays calm and you keep your Saturday'},{who:'apartment managers',need:'want perks that keep residents',offer:'monthly on-site grooming days',diff:'residents are happy and your staff does no extra work'}],
 goalsR:[{what:'Repeat customers',from:'20',to:'60',by:'June 30',how:'booking app count',often:'Monthly'},{what:'Google reviews',from:'5',to:'25',by:'June 30',how:'Google Business Profile',often:'Weekly'},{what:'New customers who rebook',from:'30%',to:'50%',by:'June 30',how:'booking app report',often:'Monthly'}],
 stratR:[{s:'Be the best-known groomer in 5 target neighborhoods'},{s:'Turn happy customers into referrals'},{s:'Make rebooking automatic'}],
 price:{price:'$75 small dogs, $95 large dogs',pos:'The mid-priced, convenient choice'},priceR:[{name:'Shop groomer',price:'$60',diff:'you drive and wait'},{name:'Other mobile groomer',price:'$110',diff:'booked 4 weeks out'}],
@@ -105,6 +106,7 @@ tactR:[{what:'Post 2 before/after photos',who:'Owner',when:'weekly from Jan. 4'}
 budgetR:[{item:'Van lettering',amt:'600',type:'one'},{item:'Facebook ads',amt:'90',type:'mo'},{item:'Door hangers',amt:'240',type:'one'},{item:'Referral credits',amt:'70',type:'mo'}]};
 // keep only known fields, as text, so an old or damaged backup still loads
 function clean(j){const d=blank(),str=v=>typeof v=='string'||typeof v=='number'?String(v).slice(0,400):'';if(!j||typeof j!='object')return d;
+ if(j.value&&!j.valueR)j={...j,valueR:[j.value]}; // plans saved when there was only one value proposition
  for(const k in d.biz)d.biz[k]=str(j.biz?.[k]);d.months=str(j.months)||'6';
  S.forEach(s=>{if(s.f)s.f.forEach(f=>d[s.k][f[0]]=str(j[s.k]?.[f[0]]));if(s.r&&Array.isArray(j[s.k+'R'])&&j[s.k+'R'].length)d[s.k+'R']=j[s.k+'R'].slice(0,s.max).map(x=>{const o=row(s);for(const k in o)o[k]=str(x?.[k])||o[k];return o})});return d}
 let mine=blank(),ex=false,timer;
@@ -119,7 +121,7 @@ function lines(k,d){const pre=(a,b)=>has(b)?a+': '+T(b):'',c=x=>x.filter(has);
  switch(k){
  case'persona':return c(Object.values(d.persona).map(v=>up(T(v))));
  case'journey':return c([pre('Finds',d.journey.finds),pre('Decides',d.journey.decides),pre('Buys',d.journey.buys),pre('Returns',d.journey.returns)]);
- case'value':{const v=d.value,s=(has(v.who)?'For '+T(v.who)+(has(v.need)?' who '+T(v.need):'')+', ':'')+(has(v.offer)?'we offer '+T(v.offer):'')+(has(v.diff)?' so that '+T(v.diff):'');return s?[up(s.trim().replace(/[,.]$/,''))+'.']:[]}
+ case'value':return c(d.valueR.map(v=>{const s=(has(v.who)?'For '+T(v.who)+(has(v.need)?' who '+T(v.need):'')+', ':'')+(has(v.offer)?'we offer '+T(v.offer):'')+(has(v.diff)?' so that '+T(v.diff):'');return s?up(s.trim().replace(/[,.]$/,''))+'.':''}));
  case'goals':return c(d.goalsR.map(g=>has(g.what)?up(T(g.what))+(has(g.to)?': '+(has(g.from)?T(g.from)+' to ':'')+T(g.to):'')+(has(g.by)?' by '+T(g.by):''):''));
  case'strat':return c(d.stratR.map(r=>T(r.s)));
  case'price':return c([pre('Our price',d.price.price),...d.priceR.map(r=>has(r.name)?T(r.name)+(has(r.price)||has(r.diff)?': '+join([r.price,r.diff],', '):''):''),pre('Position',d.price.pos)]);
@@ -132,7 +134,7 @@ function form(){const d=D();
  $('form').innerHTML=`<h2 id="s-biz">About your plan</h2><div class="g">${IN('biz.name','Business name')}${IN('biz.by','Student name or team')}${IN('biz.cls','Class (optional)')}${IN('biz.date','Date')}</div>`+S.map((s,i)=>`<h2 id="s-${s.k}">${i+1}. ${esc(s.t)}</h2><p class="q">${esc(s.q)}</p><p class="tip">${esc(s.tip)}</p>`
  +(s.f?`<div class="g" style="margin-bottom:12px">${s.f.map(f=>IN(s.k+'.'+f[0],f[1],f[2])).join('')}</div>`:'')
  +(s.k=='budget'?`<div style="max-width:260px;margin-bottom:12px">${IN('months','How many months does the plan cover?')}</div>`:'')
- +(s.r?d[s.k+'R'].map((r,n)=>`<div class="row" style="grid-template-columns:${s.w.split(' ').map(x=>`minmax(0,${x})`).join(' ')} 44px">${s.r.map(c=>c[0]=='type'?SEL(`${s.k}R.${n}.type`,c[1],[['one','One time'],['mo','Every month']]):IN(`${s.k}R.${n}.${c[0]}`,c[1],n?'':c[2])).join('')}<button type="button" class="x" data-rm="${s.k}.${n}" aria-label="Remove ${s.add} ${n+1}">×</button></div>`).join('')+(d[s.k+'R'].length<s.max?`<button type="button" data-add="${s.k}">+ Add ${s.add}</button>`:''):'')
+ +(s.r?d[s.k+'R'].map((r,n)=>`<div class="row${s.k=='value'?' two':''}" style="grid-template-columns:${s.w.split(' ').map(x=>`minmax(0,${x})`).join(' ')} 44px">${s.r.map(c=>c[0]=='type'?SEL(`${s.k}R.${n}.type`,c[1],[['one','One time'],['mo','Every month']]):IN(`${s.k}R.${n}.${c[0]}`,c[1],n?'':c[2])).join('')}<button type="button" class="x" data-rm="${s.k}.${n}" aria-label="Remove ${s.add} ${n+1}">×</button></div>`).join('')+(d[s.k+'R'].length<s.max?`<button type="button" data-add="${s.k}">+ Add ${s.add}</button>`:''):'')
  +(s.k=='meas'?d.goalsR.map((g,n)=>`<div class="row" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,1fr)"><div><span class="lab">Goal ${n+1}</span><span data-g="${n}"></span></div>${IN(`goalsR.${n}.how`,'Where will the number come from?',n?'':'Booking app count')}${SEL(`goalsR.${n}.often`,'How often will you check?',[['','Choose…'],['Weekly','Weekly'],['Monthly','Monthly'],['Quarterly','Quarterly']])}</div>`).join(''):'')
  +(s.k=='budget'?'<div class="calc" id="bcalc" aria-live="polite"></div>':'')).join('');
  $('form').disabled=ex;$('exbar').hidden=!ex;$('ex').hidden=ex;['save','open','clr'].forEach(i=>$(i).hidden=ex);refresh()}
